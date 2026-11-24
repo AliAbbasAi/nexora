@@ -254,6 +254,9 @@ def load_demo(db: Session, seed: int = 2026) -> dict:
             if d.day == 15 and d.month in (1, 4, 7, 10):
                 db.add(CashFlow(account_id=a.id, date=d, amount=-round(scale * 3, 2), category="tax",
                                 description="Quarterly tax payment", is_scheduled=future, source="demo"))
+        if ccy == "GBP":
+            db.add(CashFlow(account_id=a.id, date=_bday(today + timedelta(days=45)), amount=-260_000, category="rent",
+                            description="Annual UK office lease (contracted)", is_scheduled=True, source="demo"))
         if ccy == "USD":
             db.add(CashFlow(account_id=a.id, date=_bday(today + timedelta(days=38)), amount=-1_750_000, category="capex",
                             description="Equipment purchase (contracted)", is_scheduled=True, source="demo"))
@@ -261,7 +264,7 @@ def load_demo(db: Session, seed: int = 2026) -> dict:
                             description="Term loan repayment", is_scheduled=True, source="demo"))
             db.add(CashFlow(account_id=a.id, date=_bday(today + timedelta(days=55)), amount=900_000, category="intercompany",
                             description="Dividend from EU subsidiary", is_scheduled=True, source="demo"))
-    _PLANTED.append("UK Operating account: receipts set slightly below payments so the forecast shows a minimum-balance breach")
+    _PLANTED.append("UK Operating account: a scheduled annual lease payment pushes it below its minimum balance in the forecast")
     _save_planted(db)
     db.commit()
     return {"suppliers": len(SUPPLIER_SPECS) + 2, "payments": db.query(Payment).filter(Payment.source == "demo").count(),

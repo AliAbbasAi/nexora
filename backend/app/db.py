@@ -37,8 +37,13 @@ def normalize_database_url(url: str) -> str:
     return url
 
 
+# NEXORA_DATABASE_URL wins; DATABASE_URL / POSTGRES_URL are the names Vercel's Postgres
+# integrations (e.g. Neon) create automatically, so nobody has to copy the secret by hand.
+DATABASE_ENV_NAMES = ("NEXORA_DATABASE_URL", "DATABASE_URL", "POSTGRES_URL")
+
+
 def _database_url() -> str:
-    configured = os.environ.get("NEXORA_DATABASE_URL", "").strip()
+    configured = next((os.environ[n].strip() for n in DATABASE_ENV_NAMES if os.environ.get(n, "").strip()), "")
     if configured:
         return normalize_database_url(configured)
     if ON_VERCEL:

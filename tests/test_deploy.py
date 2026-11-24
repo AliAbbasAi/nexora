@@ -21,7 +21,8 @@ def test_postgres_urls_are_normalised():
 
 def test_vercel_without_database_fails_loudly(monkeypatch):
     monkeypatch.setattr(dbmod, "ON_VERCEL", True)
-    monkeypatch.delenv("NEXORA_DATABASE_URL", raising=False)
+    for name in dbmod.DATABASE_ENV_NAMES:
+        monkeypatch.delenv(name, raising=False)
     with pytest.raises(RuntimeError, match="NEXORA_DATABASE_URL"):
         dbmod._database_url()
 
@@ -100,3 +101,12 @@ def test_requirements_and_pyproject_match():
     assert req == deps
     assert pyproject["tool"]["vercel"]["entrypoint"] == "backend.app.main:app"
     assert not any(d.startswith("pytest") for d in req), "test tools must not ship to production"
+
+
+def test_database_url_from_vercel_integration(monkeypatch):
+    for name in dbmod.DATABASE_ENV_NAMES:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("DATABASE_URL", "postgres://u:p@h/d")
+    assert dbmod._database_url() == "postgresql+psycopg://u:p@h/d"
+    monkeypatch.setenv("NEXORA_DATABASE_URL", "postgresql://x:y@z/w")  # explicit setting wins
+    assert dbmod._database_url() == "postgresql+psycopg://x:y@z/w"

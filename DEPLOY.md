@@ -34,7 +34,7 @@ tick **Sensitive**.
 
 | Name | Value | Required? |
 |---|---|---|
-| `NEXORA_DATABASE_URL` | The Postgres connection string from step 1. If the provider created a variable with a different name, such as `DATABASE_URL`, copy its value here. | Yes. The app refuses to start without it, so it never silently loses data. |
+| `NEXORA_DATABASE_URL` | Usually not needed: NEXORA automatically uses the `DATABASE_URL` or `POSTGRES_URL` variable that the database integration from step 1 creates. Set this only to point at a different database. | A database is required. Without one the app refuses to start, so it never silently loses data. |
 | `NEXORA_ACCESS_PASSWORD` | A long passphrase of your choice. Anyone who has it can use NEXORA. | Strongly recommended. Without it the site is public. |
 | `CRON_SECRET` | A random string of at least 16 characters (letters and digits) | Yes, for the daily exchange-rate refresh |
 | `NEXORA_SECRET_KEY` | A random string of at least 32 characters | Optional. Signs sign-in sessions. If it is not set, the password is used. |
