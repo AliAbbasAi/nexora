@@ -13,7 +13,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .db import ROOT, SessionLocal, init_db
+from . import auth
+from .db import ON_VERCEL, ROOT, SessionLocal, init_db
 from .routers import data, fx, liquidity, overview, payments
 from .services import market_data as md
 
@@ -23,7 +24,7 @@ FRONTEND = ROOT / "frontend"
 
 app = FastAPI(title="NEXORA API", version="1.0.0",
               description="Global financial intelligence & risk management - FX, payments and liquidity.")
-for r in (overview.router, fx.router, payments.router, liquidity.router, data.router):
+for r in (auth.router, overview.router, fx.router, payments.router, liquidity.router, data.router):
     app.include_router(r)
 
 
@@ -53,8 +54,24 @@ def startup() -> None:
         db.close()
     if empty:
         _refresh_in_background()  # first run: need rates before anything works
-    else:
+    elif not ON_VERCEL:
+        # Locally: top up rates in the background on every start.
+        # On Vercel the app is frozen between requests, so the daily cron job does this instead.
         threading.Thread(target=_refresh_in_background, daemon=True).start()
+
+
+@app.get("/api/cron/refresh-rates", include_in_schema=False)
+def cron_refresh_rates(request: Request):
+    """Called once a day by Vercel Cron (see vercel.json). Protected by CRON_SECRET."""
+    if not auth.cron_authorized(request):
+        return JSONResponse({"detail": "Unauthorized"}, status_code=401)
+    db = SessionLocal()
+    try:
+        return md.refresh_rates(db)
+    except md.MarketDataError as exc:
+        return JSONResponse({"detail": str(exc)}, status_code=503)
+    finally:
+        db.close()
 
 
 @app.middleware("http")
@@ -64,6 +81,10 @@ async def no_stale_assets(request: Request, call_next):
     if request.url.path == "/" or request.url.path.startswith("/static/"):
         response.headers["Cache-Control"] = "no-cache"
     return response
+
+
+# Registered last so it runs first: nothing is served without signing in when a password is set.
+app.middleware("http")(auth.guard)
 
 
 app.mount("/static", StaticFiles(directory=FRONTEND), name="static")

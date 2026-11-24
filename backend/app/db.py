@@ -23,12 +23,41 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship,
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
-DATA_DIR.mkdir(exist_ok=True)
-DATABASE_URL = os.environ.get("NEXORA_DATABASE_URL", f"sqlite:///{DATA_DIR / 'nexora.db'}")
+ON_VERCEL = os.environ.get("VERCEL") == "1"
+
+
+def normalize_database_url(url: str) -> str:
+    """Accept the Postgres URLs hosting providers hand out (postgres://, postgresql://) and
+    point SQLAlchemy at the psycopg 3 driver."""
+    url = url.strip()
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
+def _database_url() -> str:
+    configured = os.environ.get("NEXORA_DATABASE_URL", "").strip()
+    if configured:
+        return normalize_database_url(configured)
+    if ON_VERCEL:
+        # Vercel's disk does not keep files between requests, so a local SQLite file would
+        # silently lose data. Fail loudly with instructions instead.
+        raise RuntimeError("NEXORA_DATABASE_URL is not set. On Vercel, NEXORA needs a hosted Postgres "
+                           "database - see DEPLOY.md.")
+    DATA_DIR.mkdir(exist_ok=True)  # local use: one SQLite file in data/
+    return f"sqlite:///{DATA_DIR / 'nexora.db'}"
+
+
+DATABASE_URL = _database_url()
+IS_SQLITE = DATABASE_URL.startswith("sqlite")
 
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
+    connect_args={"check_same_thread": False} if IS_SQLITE else {},
+    # Hosted Postgres closes idle connections; check before use and recycle regularly.
+    **({} if IS_SQLITE else {"pool_pre_ping": True, "pool_recycle": 300, "pool_size": 3, "max_overflow": 2}),
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 

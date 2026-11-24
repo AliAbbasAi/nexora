@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "backend/app/main.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{tests/**,data/**,.venv/**,.claude/**,**/__pycache__/**,*.md,run.bat,pytest.ini,requirements-dev.txt}"
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/refresh-rates",
+      "schedule": "0 17 * * 1-5"
+    }
+  ]
+}

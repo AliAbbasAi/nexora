@@ -72,11 +72,11 @@ Currencies must be among the ~30 the ECB publishes (USD, EUR, GBP, JPY, CNY, INR
   * `routers/*.py`: REST API, documented automatically at **http://localhost:8000/docs**
 * **Frontend:** plain HTML, CSS and JavaScript modules (`frontend/`), plus Chart.js loaded from a CDN. There is no build step.
 * **Database:** one file, `data/nexora.db`. To move to PostgreSQL, set the environment variable `NEXORA_DATABASE_URL`.
-* **Tests:** `.venv\Scripts\python -m pytest` runs 16 end-to-end tests on an isolated temporary database.
+* **Tests:** install `requirements-dev.txt`, then `.venv\Scripts\python -m pytest` runs 23 tests on an isolated temporary database.
 * **Start manually:** `.venv\Scripts\python -m uvicorn backend.app.main:app --port 8000`
 
-### Deploying for a team (later)
-NEXORA currently runs as a single-user app on one computer, with no login. To share it with a team you would add user login, switch to PostgreSQL and host it on a server (for example a small cloud VM or container). The code is structured so these are additions, not rewrites.
+### Deploying online
+NEXORA is ready to deploy on Vercel with a hosted Postgres database and a password-protected sign-in. Step-by-step instructions are in [DEPLOY.md](DEPLOY.md). Running locally with `run.bat` is unchanged (no sign-in, SQLite file).
 
 ### Known limitations
 * ECB reference rates are published once per working day and are not dealing rates. Intraday moves are not captured.

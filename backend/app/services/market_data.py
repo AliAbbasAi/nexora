@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta
 
 import httpx
 import pandas as pd
-from sqlalchemy import func
+from sqlalchemy import func, insert
 from sqlalchemy.orm import Session
 
 from ..db import FxRate, Setting
@@ -57,13 +57,15 @@ def refresh_rates(db: Session, years: int = HISTORY_YEARS) -> dict:
     returned = [date.fromisoformat(d) for d in payload.get("rates", {})]
     existing = ({d for (d,) in db.query(FxRate.date).filter(FxRate.date >= min(returned)).distinct()}
                 if returned else set())
+    rows = []
     for day_str, rates in payload.get("rates", {}).items():
         d = date.fromisoformat(day_str)
         if d in existing:
             continue
-        for ccy, rate in rates.items():
-            db.add(FxRate(date=d, currency=ccy, rate_per_eur=float(rate)))
+        rows.extend({"date": d, "currency": ccy, "rate_per_eur": float(rate)} for ccy, rate in rates.items())
         added += 1
+    if rows:  # one bulk insert: fast on a hosted database as well as on SQLite
+        db.execute(insert(FxRate), rows)
     _set(db, "rates_last_checked", datetime.utcnow().isoformat(timespec="seconds"))
     db.commit()
     return {"added_days": added, "latest": str(db.query(func.max(FxRate.date)).scalar())}
