@@ -65,7 +65,10 @@ function openPayment(id, p, reload) {
   const mismatch = p.master_account && p.paid_to_account && p.master_account !== p.paid_to_account;
   modal({
     title: `Payment #${p.id} · ${esc(p.supplier)}`,
-    body: `<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">${scoreChip(p.risk_score)} ${riskBadge(p.risk_level)} ${statusBadge(p.review_status)} ${demoTag(p.source)}</div>
+    body: `<div class="score-hero"><div><div class="small muted">Risk score</div>
+        <div class="score-figure ${p.risk_level}">${p.risk_score}<span>/100</span></div></div>
+        <div class="score-meta">${riskBadge(p.risk_level)} ${statusBadge(p.review_status)} ${demoTag(p.source)}</div></div>
+      <div class="score-track"><span class="${p.risk_level}" style="width:${p.risk_score}%"></span><i style="left:35%"></i><i style="left:60%"></i></div>
       <dl class="stat-list">
         <dt>Amount</dt><dd class="num">${full(p.amount, 2)} ${p.currency} <span class="muted">(${money(p.amount_base)})</span></dd>
         <dt>Invoice</dt><dd class="mono">${esc(p.invoice_number) || '—'} · ${fmtDate(p.invoice_date)}</dd>
@@ -103,7 +106,7 @@ async function duplicates(el) {
       <td class="r num">${full(p.amount, 2)} ${p.currency}<div class="muted small">${money(p.amount_base)}</div></td>
       <td class="small secondary">${p.reasons.map(esc).join(' · ')}</td><td>${p.review_status.map(statusBadge).join('<br>')}</td>
       <td>${p.payment_ids.map((i) => `<a class="btn sm ghost" href="#/payments/alerts/${i}">#${i}</a>`).join('')}</td></tr>`).join('')
-      || '<tr><td colspan="8" class="empty">No duplicates found 🎉</td></tr>'}</tbody></table></div></div>
+      || '<tr><td colspan="8" class="empty">No duplicates found</td></tr>'}</tbody></table></div></div>
     <div class="card-foot">Matching logic: same supplier and amount, plus same invoice number after removing formatting (e.g. "INV-0012" = "INV 12"), very similar invoice numbers, or same invoice date. Also catches the same invoice paid under two different supplier records.</div></div>`;
 }
 

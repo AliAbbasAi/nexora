@@ -68,6 +68,11 @@ async function route() {
 
 window.addEventListener('hashchange', route);
 window.addEventListener('nexora:data-changed', async () => { await refreshStatus(); updateAlertCount(); });
-refreshStatus().then(() => { route(); updateAlertCount(); }).catch((e) => {
+// Wait for the web fonts so charts (drawn on canvas) use IBM Plex rather than a fallback.
+const fontsReady = document.fonts
+  ? Promise.all(['400 11px "IBM Plex Mono"', '500 12px "IBM Plex Mono"', '400 12px "IBM Plex Sans"', '500 12px "IBM Plex Sans"']
+      .map((f) => document.fonts.load(f))).catch(() => null)
+  : null;
+Promise.all([refreshStatus(), fontsReady]).then(() => { route(); updateAlertCount(); }).catch((e) => {
   document.getElementById('view').innerHTML = errorBox(e);
 });

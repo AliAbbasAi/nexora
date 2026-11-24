@@ -58,8 +58,8 @@ export function riskBadge(level) {
   return `<span class="badge ${cls}">${icon(ic)}${label}</span>`;
 }
 export function scoreChip(score) {
-  const bg = score >= 60 ? 'rgba(208,59,59,.22)' : score >= 35 ? 'rgba(250,178,25,.18)' : 'rgba(255,255,255,.06)';
-  const fg = score >= 60 ? '#ff9a9a' : score >= 35 ? '#fbc95a' : 'var(--text-secondary)';
+  const bg = score >= 60 ? 'rgba(229,72,77,.14)' : score >= 35 ? 'rgba(250,178,25,.10)' : 'transparent';
+  const fg = score >= 60 ? '#ff9592' : score >= 35 ? '#f5c15a' : 'var(--text-muted)';
   return `<span class="score num" style="background:${bg};color:${fg}">${score}</span>`;
 }
 export function statusBadge(s) {
@@ -69,7 +69,7 @@ export function statusBadge(s) {
 export const demoTag = (src) => src === 'demo' ? '<span class="badge demo" title="Synthetic sample record">Demo</span>' : '';
 
 export function kpi({ label, value, foot = '', color = 'var(--accent)', title = '' }) {
-  return `<div class="card kpi" ${title ? `title="${esc(title)}"` : ''}><span class="bar" style="background:${color}"></span>
+  return `<div class="card kpi" ${title ? `title="${esc(title)}"` : ''}>
     <div class="label">${label}</div><div class="value num">${value}</div><div class="foot">${foot}</div></div>`;
 }
 
@@ -79,7 +79,7 @@ export function empty(msg, action = '') {
 export const loading = () => '<div class="loading"><div class="spinner"></div></div>';
 
 export function errorBox(err) {
-  return `<div class="callout bad"><b>Something went wrong.</b> ${esc(err.message || err)}</div>`;
+  return `<div class="callout bad"><b>Something went wrong</b> · ${esc(err.message || err)}</div>`;
 }
 
 export function tabs(items, active) {
@@ -143,14 +143,17 @@ const charts = new Set();
 export function destroyCharts() { charts.forEach((c) => c.destroy()); charts.clear(); }
 
 if (window.Chart) {
-  Chart.defaults.color = '#8b8f99';
-  Chart.defaults.font.family = getComputedStyle(document.documentElement).getPropertyValue('--font') || 'Inter, system-ui';
-  Chart.defaults.font.size = 11.5;
-  Chart.defaults.borderColor = 'rgba(255,255,255,.06)';
+  Chart.defaults.color = '#7a8296';
+  Chart.defaults.font.family = '"IBM Plex Mono", ui-monospace, Consolas, monospace';
+  Chart.defaults.font.size = 11;
+  Chart.defaults.borderColor = 'rgba(238,240,245,.06)';
+  Chart.defaults.animation.duration = 400;
+  Chart.defaults.animation.easing = 'easeOutQuart';
   Chart.defaults.plugins.legend.display = false;
   Object.assign(Chart.defaults.plugins.tooltip, {
-    backgroundColor: '#232935', borderColor: '#333b4a', borderWidth: 1, titleColor: '#f0efec', bodyColor: '#c3c2b7',
-    padding: 10, cornerRadius: 8, boxPadding: 4, usePointStyle: true,
+    backgroundColor: '#1a1e28', borderColor: 'rgba(238,240,245,.14)', borderWidth: 1, titleColor: '#eef0f5', bodyColor: '#a3a9b8',
+    padding: 12, cornerRadius: 8, boxPadding: 4, usePointStyle: true,
+    titleFont: { family: '"IBM Plex Sans", system-ui', weight: '500', size: 12 }, bodyFont: { family: '"IBM Plex Mono", monospace', size: 12 },
   });
   Chart.defaults.elements.line.borderWidth = 2;
   Chart.defaults.elements.point.radius = 0;
@@ -169,10 +172,10 @@ export function chart(canvas, config) {
   return c;
 }
 
-export const axisMoney = (ccy = state.base) => ({ ticks: { callback: (v) => money(v, '') }, grid: { color: 'rgba(255,255,255,.05)' }, title: { display: !!ccy, text: ccy } });
+export const axisMoney = (ccy = state.base) => ({ ticks: { callback: (v) => money(v, '') }, grid: { color: 'rgba(238,240,245,.05)' }, border: { display: false }, title: { display: !!ccy, text: ccy } });
 export const lineOpts = (extra = {}) => ({
   interaction: { mode: 'index', intersect: false },
-  scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { grid: { color: 'rgba(255,255,255,.05)' } } },
+  scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { grid: { color: 'rgba(238,240,245,.05)' }, border: { display: false } } },
   ...extra,
 });
 
