@@ -1,5 +1,57 @@
-.venv/
+# ---------------------------------------------------------------
+# NEXORA - files that must never be uploaded
+# ---------------------------------------------------------------
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+*.secret
+
+# Local database and company data (stays on this computer only)
 data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Imported or exported spreadsheets (may contain real company data)
+*.csv
+*.xlsx
+*.xls
+
+# Python virtual environment and dependencies
+.venv/
+venv/
+env/
+node_modules/
+
+# Caches and build output
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Logs and temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and local tool settings
+.vscode/
+.idea/
 .claude/settings.local.json
