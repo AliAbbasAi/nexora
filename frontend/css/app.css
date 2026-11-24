@@ -190,8 +190,9 @@ tr.clickable { cursor: pointer; }
 .btn:hover { background: var(--surface-3); text-decoration: none; }
 .btn:active { transform: scale(0.98); }
 .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-.btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
-.btn.primary:hover { background: #3a7aea; }
+/* Dark theme: primary action is off-white from the ramp; the accent lives in selection and key figures */
+.btn.primary { background: var(--text-primary); border-color: var(--text-primary); color: #0b0d14; }
+.btn.primary:hover { background: #ffffff; border-color: #ffffff; }
 .btn.danger { color: #ff9592; border-color: rgba(229, 72, 77, .4); background: transparent; }
 .btn.danger:hover { background: rgba(229, 72, 77, .08); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--text-secondary); }
@@ -309,3 +310,26 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
 .card .card { display: flex; flex-direction: column; }
 .card .card > .card-body { display: flex; flex-direction: column; flex: 1; }
 .card .card .dropzone { margin-top: auto; }
+
+/* ---------- ranked list with thin bars (secondary data on a dashboard) */
+.rank-head, .rank-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 88px 64px; gap: 12px; align-items: center; }
+.rank-head { font-size: 12px; line-height: 16px; color: var(--text-muted); padding-bottom: 8px; border-bottom: 1px solid var(--hairline); }
+.rank-row { height: 36px; border-bottom: 1px solid var(--hairline); }
+.rank-row:last-of-type { border-bottom: 0; }
+.rank-head .r, .rank-row .r { text-align: right; }
+.rank-bar { height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
+.rank-bar span { display: block; height: 100%; border-radius: 2px; background: #5b6376; }
+.rank-bar span.lead { background: var(--accent); }
+
+/* ---------- keyboard focus on clickable rows */
+tr.clickable:focus { outline: none; }
+tr.clickable:focus-visible td { background: var(--surface-2); }
+tr.clickable:focus-visible td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+
+/* ---------- one entrance on load: a short fade and rise with a small stagger */
+#view > div > * { animation: rise 320ms var(--ease) both; }
+#view > div > *:nth-child(2) { animation-delay: 40ms; }
+#view > div > *:nth-child(3) { animation-delay: 80ms; }
+#view > div > *:nth-child(4) { animation-delay: 120ms; }
+#view > div > *:nth-child(5) { animation-delay: 160ms; }
+#view > div > .loading { animation: none; }

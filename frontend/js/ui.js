@@ -137,7 +137,22 @@ export function confirmDialog(title, text, okLabel = 'Confirm', danger = true) {
 
 // ------------------------------------------------------------------ charts
 export const SERIES = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#0ca30c', '#9085e9', '#e66767'];
-export const STATUS = { good: '#0ca30c', warning: '#fab219', serious: '#ec835a', critical: '#d03b3b' };
+export const STATUS = { good: '#4cc38a', warning: '#fab219', serious: '#ec835a', critical: '#e5484d' };
+// Chart colour roles: one lead (the accent) per chart, everything else in neutral steps.
+// Semantic colours only where they carry meaning (a loss tail, a breach).
+export const C = {
+  lead: '#6fa3f8', leadFill: 'rgba(111,163,248,.16)', leadFaint: 'rgba(111,163,248,.08)',
+  neutral: '#3b4252', neutralMid: '#5b6376', neutralLight: '#8a91a3', neutralFill: 'rgba(138,145,163,.45)',
+  neg: '#d9545a', pos: '#4cc38a',
+};
+export function leadGradient(ctx, alpha = 0.22) {
+  const c = ctx.chart;
+  if (!c.chartArea) return `rgba(111,163,248,${alpha})`;
+  const g = c.ctx.createLinearGradient(0, c.chartArea.top, 0, c.chartArea.bottom);
+  g.addColorStop(0, `rgba(111,163,248,${alpha})`);
+  g.addColorStop(1, 'rgba(111,163,248,0)');
+  return g;
+}
 const charts = new Set();
 
 export function destroyCharts() { charts.forEach((c) => c.destroy()); charts.clear(); }
@@ -182,6 +197,14 @@ export const lineOpts = (extra = {}) => ({
 export function legend(items) {
   return `<div class="legend">${items.map(([label, color, kind]) => `<span><i class="${kind || ''}" style="background:${color}"></i>${label}</span>`).join('')}</div>`;
 }
+
+// Clickable table rows are reachable and operable by keyboard.
+new MutationObserver(() => {
+  document.querySelectorAll('tr.clickable:not([tabindex])').forEach((tr) => { tr.tabIndex = 0; });
+}).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('tr.clickable')) { e.preventDefault(); e.target.click(); }
+});
 
 export function download(url) {
   const a = document.createElement('a');

@@ -1,5 +1,5 @@
 import { api, state, esc, money, full, pct, kpi, tabs, chart, axisMoney, legend, fmtDate, riskBadge, scoreChip, statusBadge,
-  demoTag, modal, toast, empty, download, SERIES, STATUS } from '../ui.js';
+  demoTag, modal, toast, empty, download, SERIES, STATUS, C } from '../ui.js';
 
 const TABS = [['alerts', 'Review queue', '#/payments/alerts'], ['duplicates', 'Duplicate invoices', '#/payments/duplicates'],
   ['suppliers', 'Supplier risk', '#/payments/suppliers'], ['analytics', 'Overview', '#/payments/analytics']];
@@ -118,7 +118,7 @@ async function suppliers(el) {
     <tbody>${d.suppliers.map((s) => `<tr class="clickable" data-id="${s.supplier_id}"><td>${scoreChip(s.risk_score)}</td><td><b>${esc(s.supplier)}</b></td><td class="small secondary">${esc(s.country)}</td>
       <td class="r num">${s.payments}</td><td class="r num">${money(s.spend_base, '')}</td><td class="r num">${pct(s.spend_share)}</td>
       <td class="small secondary">${s.reasons.map(esc).join(' · ')}</td><td class="small">${fmtDate(s.last_payment)}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="card-foot">Click a supplier to see its payments or record a verified change of bank details.</div></div>`;
+    <div class="card-foot">Click a supplier to see its payments or record a verified change of bank details</div></div>`;
   el.querySelectorAll('tr[data-id]').forEach((tr) => tr.onclick = async () => {
     const s = d.suppliers.find((x) => x.supplier_id === +tr.dataset.id);
     const p = await api(`/api/payments/list?level=all&status=all&supplier_id=${s.supplier_id}&limit=500`);
@@ -159,13 +159,13 @@ async function analytics(el, _r, s) {
         <p><b>Machine learning</b>: an Isolation Forest (unsupervised) is trained on your own payments each time scores are calculated. Payments more unusual than 95% / 98% of all others add +12 / +25.</p>
         <p><b>Levels</b>: High ≥ 60, Medium 35–59, Low &lt; 35. Scores are capped at 100. Thresholds can be changed in Settings.</p></div></div>
     </div>`;
-  chart(el.querySelector('#c-m'), { type: 'bar', data: { labels: m.months, datasets: [{ data: m.total, backgroundColor: SERIES[0], barPercentage: .7 }] },
+  chart(el.querySelector('#c-m'), { type: 'bar', data: { labels: m.months, datasets: [{ data: m.total, backgroundColor: m.total.map((_, i) => i === m.total.length - 1 ? C.lead : C.neutralMid), barPercentage: .7 }] },
     options: { scales: { y: axisMoney(), x: { grid: { display: false } } }, plugins: { tooltip: { callbacks: { label: (c) => `${money(c.raw)} · ${m.count[c.dataIndex]} payments` } } } } });
-  chart(el.querySelector('#c-f'), { type: 'bar', data: { labels: m.months, datasets: [{ data: m.flagged, backgroundColor: SERIES[3], barPercentage: .7 }] },
+  chart(el.querySelector('#c-f'), { type: 'bar', data: { labels: m.months, datasets: [{ data: m.flagged, backgroundColor: m.flagged.map((_, i) => i === m.flagged.length - 1 ? C.lead : C.neutralMid), barPercentage: .7 }] },
     options: { scales: { y: { ticks: { precision: 0 } }, x: { grid: { display: false } } }, plugins: { tooltip: { callbacks: { label: (c) => `${c.raw} flagged` } } } } });
   const bins = ['0–9', '10–19', '20–34', '35–49', '50–59', '60–79', '80–100'];
   chart(el.querySelector('#c-d'), { type: 'bar', data: { labels: bins, datasets: [{ data: s.score_distribution,
-    backgroundColor: bins.map((_, i) => i < 3 ? SERIES[0] : i < 5 ? STATUS.warning : STATUS.critical), barPercentage: .7 }] },
+    backgroundColor: bins.map((_, i) => i < 3 ? C.neutralMid : i < 5 ? STATUS.warning : STATUS.critical), barPercentage: .7 }] },
     options: { scales: { y: { type: 'logarithmic', title: { display: true, text: 'Payments (log scale)' } }, x: { grid: { display: false }, title: { display: true, text: 'Risk score' } } },
       plugins: { tooltip: { callbacks: { label: (c) => `${c.raw} payments` } } } } });
 }

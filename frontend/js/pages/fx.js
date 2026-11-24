@@ -1,5 +1,5 @@
 import { api, state, esc, money, full, pct, signedPct, rate, kpi, tabs, chart, lineOpts, axisMoney, legend, shortDate, fmtDate,
-  demoTag, modal, toast, confirmDialog, empty, SERIES, STATUS } from '../ui.js';
+  demoTag, modal, toast, confirmDialog, empty, SERIES, STATUS, C, leadGradient } from '../ui.js';
 
 const TABS = [['exposure', 'Exposure', '#/fx/exposure'], ['risk', 'Risk (VaR)', '#/fx/risk'], ['forecast', 'Forecast', '#/fx/forecast'],
   ['stress', 'Stress test', '#/fx/stress'], ['hedging', 'Hedging simulator', '#/fx/hedging'], ['rates', 'Live rates', '#/fx/rates']];
@@ -9,14 +9,14 @@ const CATEGORY_LABEL = { receivable: 'Receivable', payable: 'Payable', forecast_
 export async function renderFx(view, rest) {
   const tab = rest[0] || 'exposure';
   view.innerHTML = `<div class="page-head"><div><h1>FX Intelligence</h1>
-    <p>Currency exposure, risk, forecasting, stress testing and hedging — computed from real ECB exchange-rate history applied to your positions.</p></div></div>
+    <p>Exposure, risk, forecasts, stress tests and hedging, computed from real ECB rate history applied to your positions</p></div></div>
     ${tabs(TABS, tab)}<div id="fx-body"></div>`;
   const body = view.querySelector('#fx-body');
   const fn = { exposure, risk, forecast, stress, hedging, rates }[tab] || exposure;
   await fn(body, rest.slice(1));
 }
 
-const longShort = () => legend([['Long (you receive / hold)', SERIES[0]], ['Short (you owe)', SERIES[1]]]);
+const longShort = () => legend([['Long (you receive or hold)', C.lead], ['Short (you owe)', C.neutralMid]]);
 
 // ------------------------------------------------------------------ exposure
 async function exposure(el) {
@@ -37,7 +37,7 @@ async function exposure(el) {
           <tbody>${rows.map((r) => `<tr><td><b>${r.currency}</b></td><td class="r num">${full(r.receivables)}</td><td class="r num">${full(r.payables)}</td>
             <td class="r num">${full(r.forecast)}</td><td class="r num">${full(r.cash)}</td><td class="r num">${full(r.hedges)}</td>
             <td class="r num"><b>${full(r.net)}</b></td><td class="r num ${r.net_base < 0 ? 'neg' : ''}">${money(r.net_base)}</td>
-            <td class="r"><div class="bar-inline" title="${pct(r.hedge_ratio, 0)} hedged"><span style="width:${r.hedge_ratio * 100}%;background:${SERIES[2]}"></span></div><span class="small muted">${pct(r.hedge_ratio, 0)}</span></td></tr>`).join('')
+            <td class="r"><div class="bar-inline" title="${pct(r.hedge_ratio, 0)} hedged"><span style="width:${r.hedge_ratio * 100}%;background:${C.lead}"></span></div><span class="small muted">${pct(r.hedge_ratio, 0)}</span></td></tr>`).join('')
             || `<tr><td colspan="9" class="empty">No foreign-currency exposure. Add items below or import a CSV on the Data page.</td></tr>`}</tbody></table></div></div></div></div>
     <div class="grid g-2 mt">
       <div class="card"><div class="card-head"><h2>Net position by currency</h2><span class="sub">${base} equivalent</span></div>
@@ -60,7 +60,7 @@ async function exposure(el) {
     chart(el.querySelector('#c-net'), {
       type: 'bar',
       data: { labels: rows.map((r) => r.currency), datasets: [{ data: rows.map((r) => r.net_base),
-        backgroundColor: rows.map((r) => r.net_base >= 0 ? SERIES[0] : SERIES[1]), borderSkipped: false, barPercentage: .65 }] },
+        backgroundColor: rows.map((r) => r.net_base >= 0 ? C.lead : C.neutralMid), borderSkipped: false, barPercentage: .65 }] },
       options: { indexAxis: 'y', scales: { x: axisMoney(base), y: { grid: { display: false } } },
         plugins: { tooltip: { callbacks: { label: (c) => `${money(c.raw)} (${full(rows[c.dataIndex].net)} ${rows[c.dataIndex].currency})` } } } },
     });
@@ -141,7 +141,7 @@ async function risk(el) {
         <p class="note">Negative bars are currencies that <b>offset</b> other risks (diversifiers).</p></div></div>
       <div class="card"><div class="card-head"><h2>Distribution of daily P&L</h2><span class="sub">historical simulation, ${base}</span></div>
         <div class="card-body"><div class="chart"><canvas id="c-hist"></canvas></div>
-        <p class="note">Each bar counts how many historical days would have produced that profit or loss on today's positions. Orange bars are beyond the 95% VaR.</p></div></div>
+        <p class="note">Each bar counts how many historical days would have produced that profit or loss on today's positions. Red bars are beyond the 95% VaR.</p></div></div>
     </div>
     <div class="grid g-2 mt">
       <div class="card"><div class="card-head"><h2>Risk by currency</h2></div><div class="card-body" style="padding:0"><div class="table-wrap"><table>
@@ -151,19 +151,19 @@ async function risk(el) {
       <div class="card"><div class="card-head"><h2>Correlation of daily moves</h2><span class="sub">vs ${base}</span></div>
         <div class="card-body" style="overflow:auto"><table class="heat"><thead><tr><th></th>${ccys.map((c) => `<th>${c}</th>`).join('')}</tr></thead>
         <tbody>${r.correlation.matrix.map((row, i) => `<tr><th>${ccys[i]}</th>${row.map((x) => `<td style="background:${heat(x)}" title="${ccys[i]} / ${x.toFixed(2)}">${x.toFixed(2)}</td>`).join('')}</tr>`).join('')}</tbody></table>
-        <p class="note">Blue = currencies tend to move together against ${base}; red = they move in opposite directions.</p></div></div>
+        <p class="note">Blue: currencies tend to move together against ${base}. Red: they move in opposite directions.</p></div></div>
     </div>`;
   const pc = r.per_currency;
   chart(el.querySelector('#c-contrib'), {
     type: 'bar',
-    data: { labels: pc.map((c) => c.currency), datasets: [{ data: pc.map((c) => c.var95_1d_contribution), backgroundColor: pc.map((c) => c.var95_1d_contribution >= 0 ? SERIES[0] : SERIES[2]), borderSkipped: false, barPercentage: .6 }] },
+    data: { labels: pc.map((c) => c.currency), datasets: [{ data: pc.map((c) => c.var95_1d_contribution), backgroundColor: pc.map((c) => c.var95_1d_contribution >= 0 ? C.lead : C.neutralMid), borderSkipped: false, barPercentage: .6 }] },
     options: { indexAxis: 'y', scales: { x: axisMoney(base), y: { grid: { display: false } } }, plugins: { tooltip: { callbacks: { label: (c) => money(c.raw) } } } },
   });
   const e = r.pnl_histogram.edges;
   const mids = e.slice(0, -1).map((x, i) => (x + e[i + 1]) / 2);
   chart(el.querySelector('#c-hist'), {
     type: 'bar',
-    data: { labels: mids.map((m) => money(m, '')), datasets: [{ data: r.pnl_histogram.counts, backgroundColor: mids.map((m) => m < -v.hist_95_1d ? SERIES[1] : SERIES[0]), barPercentage: 1, categoryPercentage: .92 }] },
+    data: { labels: mids.map((m) => money(m, '')), datasets: [{ data: r.pnl_histogram.counts, backgroundColor: mids.map((m) => m < -v.hist_95_1d ? C.neg : C.neutralMid), barPercentage: 1, categoryPercentage: .92 }] },
     options: { scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 7, maxRotation: 0 }, title: { display: true, text: `Daily P&L (${base})` } }, y: { title: { display: true, text: 'Days' } } },
       plugins: { tooltip: { callbacks: { title: (c) => `P&L ≈ ${money(mids[c[0].dataIndex])}`, label: (c) => `${c.raw} days` } } } },
   });
@@ -207,7 +207,7 @@ function drawForecast(out, f) {
     </div>
     <div class="grid mt">
       <div class="card"><div class="card-head"><h2>${f.pair}: history and forecast</h2><span class="sub">${esc(f.meaning)}</span></div>
-        <div class="card-body">${legend([['ECB history', SERIES[0], 'line'], ['Forecast centre', SERIES[2], 'line'], ['80% range', 'rgba(25,158,112,.35)'], ['95% range', 'rgba(25,158,112,.15)']])}
+        <div class="card-body">${legend([['ECB history', C.neutralLight, 'line'], ['Forecast centre', C.lead, 'line'], ['80% range', 'rgba(111,163,248,.30)'], ['95% range', 'rgba(111,163,248,.12)']])}
         <div class="chart tall"><canvas id="c-fc"></canvas></div></div></div>
       <div class="card"><div class="card-head"><h2>Back-test results</h2><span class="sub">${bt.origins} past forecasts, ${bt.horizon}-day horizon</span></div>
         <div class="card-body" style="padding:0"><table><thead><tr><th>Model</th><th class="r">Avg error</th><th class="r">vs no-change</th><th class="r">Direction right</th></tr></thead>
@@ -224,12 +224,12 @@ function drawForecast(out, f) {
   chart(out.querySelector('#c-fc'), {
     type: 'line',
     data: { labels: labels.map(shortDate), datasets: [
-      { label: '95% high', data: pad(fc.hi95), borderWidth: 0, backgroundColor: 'rgba(25,158,112,.12)', fill: '+3' },
-      { label: '80% high', data: pad(fc.hi80), borderWidth: 0, backgroundColor: 'rgba(25,158,112,.22)', fill: '+1' },
+      { label: '95% high', data: pad(fc.hi95), borderWidth: 0, backgroundColor: 'rgba(111,163,248,.08)', fill: '+3' },
+      { label: '80% high', data: pad(fc.hi80), borderWidth: 0, backgroundColor: 'rgba(111,163,248,.18)', fill: '+1' },
       { label: '80% low', data: pad(fc.lo80), borderWidth: 0, fill: false },
       { label: '95% low', data: pad(fc.lo95), borderWidth: 0, fill: false },
-      { label: 'Forecast', data: pad(fc.centre), borderColor: SERIES[2], borderDash: [5, 4] },
-      { label: 'ECB history', data: [...hist.values, ...Array(fc.dates.length).fill(null)], borderColor: SERIES[0] },
+      { label: 'Forecast', data: pad(fc.centre), borderColor: C.lead, borderDash: [5, 4] },
+      { label: 'ECB history', data: [...hist.values, ...Array(fc.dates.length).fill(null)], borderColor: C.neutralLight, borderWidth: 1.5 },
     ] },
     options: lineOpts({ plugins: { tooltip: { filter: (i) => i.raw !== null, callbacks: { label: (c) => `${c.dataset.label}: ${rate(c.raw)}` } } } }),
   });
@@ -245,7 +245,7 @@ async function stress(el, _r, custom) {
   el.innerHTML = `
     <div class="grid g-2-1">
       <div class="card"><div class="card-head"><h2>Scenario impact on today's positions</h2><span class="sub">gain / loss in ${base}</span></div>
-        <div class="card-body">${legend([['Gain', SERIES[0]], ['Loss', SERIES[1]]])}<div class="chart"><canvas id="c-st"></canvas></div></div></div>
+        <div class="card-body">${legend([['Loss', C.neg], ['Gain', C.neutralMid]])}<div class="chart"><canvas id="c-st"></canvas></div></div></div>
       <div class="card"><div class="card-head"><h2>Build a custom scenario</h2><span class="sub">% change of each currency vs ${base}</span></div>
         <div class="card-body">${d.currencies.map((c) => `<div class="slider-row"><b>${c}</b><input type="range" min="-30" max="30" step="1" value="${cust[c] ?? 0}" data-c="${c}">
           <input type="number" step="0.5" value="${cust[c] ?? 0}" data-n="${c}"></div>`).join('')}
@@ -260,7 +260,7 @@ async function stress(el, _r, custom) {
       <div class="card-foot">Historical scenarios replay the worst actual ECB moves for <i>this</i> portfolio from the last ~2 years. Hypothetical scenarios are illustrative shocks, not predictions.</div></div>`;
   chart(el.querySelector('#c-st'), {
     type: 'bar',
-    data: { labels: sc.map((s) => s.name), datasets: [{ data: sc.map((s) => s.total_impact), backgroundColor: sc.map((s) => s.total_impact >= 0 ? SERIES[0] : SERIES[1]), borderSkipped: false, barPercentage: .6 }] },
+    data: { labels: sc.map((s) => s.name), datasets: [{ data: sc.map((s) => s.total_impact), backgroundColor: sc.map((s) => s.total_impact >= 0 ? C.neutralMid : C.neg), borderSkipped: false, barPercentage: .6 }] },
     options: { indexAxis: 'y', scales: { x: axisMoney(base), y: { grid: { display: false } } }, plugins: { tooltip: { callbacks: { label: (c) => money(c.raw) } } } },
   });
   el.querySelectorAll('input[type=range]').forEach((r) => r.oninput = () => { el.querySelector(`[data-n="${r.dataset.c}"]`).value = r.value; });
@@ -322,7 +322,7 @@ function drawHedge(out, s) {
       ${kpi({ label: 'Risk reduction', value: pct(s.var95_reduction, 0), foot: 'reduction in 95% VaR', color: SERIES[2] })}
     </div>
     <div class="card mt"><div class="card-head"><h2>Simulated P&L distribution</h2><span class="sub">${full(s.simulations)} scenarios · ${base}</span></div>
-      <div class="card-body">${legend([['Unhedged', SERIES[1]], ['With hedge plan', SERIES[0]]])}<div class="chart"><canvas id="c-h"></canvas></div></div></div>
+      <div class="card-body">${legend([['Unhedged', C.neutralFill], ['With hedge plan', C.lead]])}<div class="chart"><canvas id="c-h"></canvas></div></div></div>
     <div class="grid g-2 mt">
       <div class="card"><div class="card-head"><h2>Hedge-ratio trade-off</h2><span class="sub">same ratio on every currency</span></div>
         <div class="card-body"><div class="chart short"><canvas id="c-front"></canvas></div></div></div>
@@ -337,14 +337,14 @@ function drawHedge(out, s) {
   chart(out.querySelector('#c-h'), {
     type: 'bar',
     data: { labels: mids.map((m) => money(m, '')), datasets: [
-      { label: 'Unhedged', data: s.histogram.unhedged, backgroundColor: 'rgba(217,89,38,.75)', barPercentage: 1, categoryPercentage: .9 },
-      { label: 'With plan', data: s.histogram.hedged, backgroundColor: 'rgba(57,135,229,.75)', barPercentage: 1, categoryPercentage: .9 }] },
+      { label: 'Unhedged', data: s.histogram.unhedged, backgroundColor: C.neutralFill, barPercentage: 1, categoryPercentage: .9 },
+      { label: 'With plan', data: s.histogram.hedged, backgroundColor: 'rgba(111,163,248,.8)', barPercentage: 1, categoryPercentage: .9 }] },
     options: { interaction: { mode: 'index', intersect: false }, scales: { x: { stacked: false, grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { title: { display: true, text: 'Scenarios' } } },
       plugins: { tooltip: { callbacks: { title: (c) => `P&L ≈ ${money(mids[c[0].dataIndex])}` } } } },
   });
   chart(out.querySelector('#c-front'), {
     type: 'line',
-    data: { labels: s.frontier.map((f) => pct(f.ratio, 0)), datasets: [{ label: 'VaR 95%', data: s.frontier.map((f) => f.var95), borderColor: SERIES[0], pointRadius: 3 }] },
+    data: { labels: s.frontier.map((f) => pct(f.ratio, 0)), datasets: [{ label: 'VaR 95%', data: s.frontier.map((f) => f.var95), borderColor: C.lead, pointBackgroundColor: C.lead, pointRadius: 3 }] },
     options: lineOpts({ scales: { x: { grid: { display: false }, title: { display: true, text: 'Hedge ratio' } }, y: axisMoney(base) },
       plugins: { tooltip: { callbacks: { label: (c) => `VaR 95%: ${money(c.raw)} · cost ${money(s.frontier[c.dataIndex].cost)}` } } } }),
   });

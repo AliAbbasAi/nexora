@@ -1,5 +1,5 @@
 import { api, state, esc, money, full, pct, signedPct, kpi, tabs, chart, lineOpts, axisMoney, legend, shortDate, fmtDate,
-  demoTag, modal, toast, confirmDialog, empty, SERIES, STATUS } from '../ui.js';
+  demoTag, modal, toast, confirmDialog, empty, SERIES, STATUS, C, leadGradient } from '../ui.js';
 
 const TABS = [['positions', 'Cash positions', '#/liquidity/positions'], ['forecast', '13-week forecast', '#/liquidity/forecast'],
   ['scenarios', 'Scenario simulator', '#/liquidity/scenarios'], ['scheduled', 'Scheduled items & accounts', '#/liquidity/scheduled']];
@@ -7,7 +7,7 @@ const TABS = [['positions', 'Cash positions', '#/liquidity/positions'], ['foreca
 export async function renderLiquidity(view, rest) {
   const tab = rest[0] || 'positions';
   view.innerHTML = `<div class="page-head"><div><h1>Global Liquidity Intelligence</h1>
-    <p>Multi-currency cash across all bank accounts, valued at real ECB rates, with a 13-week forecast and stress scenarios.</p></div></div>
+    <p>Cash across every bank account and currency, valued at real ECB rates, with a 13-week forecast and stress scenarios</p></div></div>
     ${tabs(TABS, tab)}<div id="liq-body"></div>`;
   const body = view.querySelector('#liq-body');
   await ({ positions, forecast, scenarios, scheduled }[tab] || positions)(body);
@@ -29,15 +29,15 @@ async function positions(el) {
       ${kpi({ label: 'Accounts below minimum', value: below.length, foot: below.map((a) => esc(a.name)).join(', ') || 'All above minimum', color: below.length ? STATUS.critical : STATUS.good })}
     </div>
     <div class="grid g-2-1 mt">
-      <div class="card"><div class="card-head"><h2>Cash history by currency</h2><span class="sub">${base}, stacked · last 180 days</span></div>
-        <div class="card-body">${legend(ccys.slice(0, 8).map((c, i) => [c, SERIES[i]]))}<div class="chart"><canvas id="c-h"></canvas></div>
+      <div class="card"><div class="card-head"><h2>Group cash</h2><span class="sub">${base} · last 180 days</span></div>
+        <div class="card-body"><div class="chart"><canvas id="c-h"></canvas></div>
         <p class="note">${esc(h.note)}</p></div></div>
       <div class="card"><div class="card-head"><h2>By currency</h2></div><div class="card-body" style="padding:0"><table>
         <thead><tr><th>Ccy</th><th class="r">Local</th><th class="r">${base}</th><th class="r">Share</th></tr></thead>
-        <tbody>${p.by_currency.map((c, i) => `<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${SERIES[i % 8]};margin-right:6px"></i><b>${c.currency}</b></td>
+        <tbody>${p.by_currency.map((c, i) => `<tr><td class="mono">${c.currency}</td>
           <td class="r num">${money(c.balance, '')}</td><td class="r num">${money(c.balance_base, '')}</td><td class="r num">${pct(c.share)}</td></tr>`).join('')}</tbody></table>
         <div class="card-body"><h3 style="margin-bottom:8px">By bank</h3>${p.by_bank.map((b) => `<div style="margin:6px 0"><div class="small" style="display:flex"><span>${esc(b.bank) || '—'}</span><span class="muted" style="margin-left:auto">${pct(b.share, 0)}</span></div>
-          <div class="bar-inline"><span style="width:${b.share * 100}%;background:${SERIES[0]}"></span></div></div>`).join('')}</div></div></div>
+          <div class="bar-inline"><span style="width:${b.share * 100}%;background:${C.neutralLight}"></span></div></div>`).join('')}</div></div></div>
     </div>
     <div class="card mt"><div class="card-head"><h2>Bank accounts</h2></div><div class="card-body" style="padding:0"><div class="table-wrap"><table>
       <thead><tr><th>Account</th><th>Bank</th><th>Ccy</th><th class="r">Balance</th><th class="r">${base}</th><th class="r">Minimum</th><th>Last activity</th><th>Status</th><th></th></tr></thead>
@@ -49,9 +49,9 @@ async function positions(el) {
   const idx = h.dates;
   chart(el.querySelector('#c-h'), {
     type: 'line',
-    data: { labels: idx.map(shortDate), datasets: ccys.slice(0, 8).map((c, i) => ({ label: c, data: h.by_currency[c], borderColor: SERIES[i], backgroundColor: SERIES[i] + 'cc', fill: i === 0 ? 'origin' : '-1', borderWidth: 1 })) },
-    options: lineOpts({ scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 7, maxRotation: 0 } }, y: { ...axisMoney(base), stacked: true } },
-      plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${money(c.raw)}`, footer: (items) => `Total: ${money(h.total_base[items[0].dataIndex])}` } } } }),
+    data: { labels: idx.map(shortDate), datasets: [{ label: 'Group cash', data: h.total_base, borderColor: C.lead, backgroundColor: (ctx) => leadGradient(ctx, 0.2), fill: 'start', cubicInterpolationMode: 'monotone' }] },
+    options: lineOpts({ scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 7, maxRotation: 0 } }, y: axisMoney(base) },
+      plugins: { tooltip: { callbacks: { label: (c) => `Group cash: ${money(c.raw)}`, afterLabel: (c) => ccys.map((k) => `${k}  ${money(h.by_currency[k][c.dataIndex])}`) } } } }),
   });
   el.querySelectorAll('[data-min]').forEach((b) => b.onclick = () => modal({
     title: `Minimum balance · ${b.dataset.name}`,
@@ -67,11 +67,12 @@ async function positions(el) {
 function forecastChart(canvas, f, scen) {
   const b = f.baseline, base = f.base;
   const ds = [
-    { label: '80% high', data: b.hi80, borderWidth: 0, backgroundColor: 'rgba(57,135,229,.15)', fill: '+1' },
+    { label: '80% high', data: b.hi80, borderWidth: 0, backgroundColor: scen ? 'rgba(138,145,163,.10)' : C.leadFaint, fill: '+1' },
     { label: '80% low', data: b.lo80, borderWidth: 0, fill: false },
-    { label: 'Baseline forecast', data: b.total, borderColor: SERIES[0] },
+    { label: 'Baseline forecast', data: b.total, borderColor: scen ? C.neutralLight : C.lead, borderWidth: scen ? 1.5 : 2, cubicInterpolationMode: 'monotone',
+      ...(scen ? {} : { backgroundColor: (ctx) => leadGradient(ctx, 0.16), fill: 'start' }) },
   ];
-  if (scen) ds.push({ label: 'Scenario', data: scen.total, borderColor: SERIES[1], borderDash: [6, 4] });
+  if (scen) ds.push({ label: 'Scenario', data: scen.total, borderColor: C.lead, cubicInterpolationMode: 'monotone' });
   return chart(canvas, {
     type: 'line',
     data: { labels: f.dates.map(shortDate), datasets: ds },
@@ -93,10 +94,10 @@ async function forecast(el) {
       ${kpi({ label: 'Minimum-balance breaches', value: b.account_breaches.length, foot: b.buffer_breach_date ? `Group buffer breached ${fmtDate(b.buffer_breach_date)}` : (b.runway_days ? `Runway ≈ ${Math.round(b.runway_days)} days at forecast burn` : 'Net cash generative'), color: b.account_breaches.length ? STATUS.critical : STATUS.good })}
     </div>
     <div class="card mt"><div class="card-head"><h2>Projected group cash</h2><span class="sub">${base} · daily, next 13 weeks</span></div>
-      <div class="card-body">${legend([['Baseline forecast', SERIES[0], 'line'], ['80% range', 'rgba(57,135,229,.3)']])}<div class="chart tall"><canvas id="c-f"></canvas></div></div></div>
+      <div class="card-body">${legend([['Baseline forecast', C.lead, 'line'], ['80% range', C.leadFill]])}<div class="chart tall"><canvas id="c-f"></canvas></div></div></div>
     <div class="grid g-2 mt">
       <div class="card"><div class="card-head"><h2>Weekly inflows and outflows</h2><span class="sub">${base}</span></div>
-        <div class="card-body">${legend([['Inflows', SERIES[2]], ['Outflows', SERIES[1]]])}<div class="chart"><canvas id="c-w"></canvas></div></div></div>
+        <div class="card-body">${legend([['Inflows', C.neutralLight], ['Outflows', C.neutralMid]])}<div class="chart"><canvas id="c-w"></canvas></div></div></div>
       <div class="card"><div class="card-head"><h2>Account alerts</h2></div><div class="card-body">
         ${b.account_breaches.length ? b.account_breaches.map((x) => `<div class="callout bad" style="margin-bottom:8px"><b>${esc(x.account)}</b> (${x.currency}) projected below its minimum of ${full(x.min_balance)} from <b>${fmtDate(x.date)}</b>; lowest ${full(x.projected_low)} ${x.currency}.</div>`).join('')
           : '<div class="callout good">No account is projected to fall below its minimum balance.</div>'}
@@ -113,8 +114,8 @@ async function forecast(el) {
   chart(el.querySelector('#c-w'), {
     type: 'bar',
     data: { labels: b.weekly.weeks.map((w) => 'w/c ' + shortDate(w)), datasets: [
-      { label: 'Inflows', data: b.weekly.inflows, backgroundColor: SERIES[2], barPercentage: .8, categoryPercentage: .7 },
-      { label: 'Outflows', data: b.weekly.outflows, backgroundColor: SERIES[1], barPercentage: .8, categoryPercentage: .7 }] },
+      { label: 'Inflows', data: b.weekly.inflows, backgroundColor: C.neutralLight, barPercentage: .8, categoryPercentage: .7 },
+      { label: 'Outflows', data: b.weekly.outflows, backgroundColor: C.neutralMid, barPercentage: .8, categoryPercentage: .7 }] },
     options: { interaction: { mode: 'index', intersect: false }, scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } }, y: axisMoney(base) },
       plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${money(c.raw)}` } } } },
   });
@@ -122,8 +123,8 @@ async function forecast(el) {
     chart(el.querySelector('#c-bt'), {
       type: 'line',
       data: { labels: bt.dates.map(shortDate), datasets: [
-        { label: 'Model', data: bt.forecast_cum, borderColor: SERIES[0] },
-        { label: 'Actual', data: bt.actual_cum, borderColor: SERIES[2] }] },
+        { label: 'Model', data: bt.forecast_cum, borderColor: C.lead },
+        { label: 'Actual', data: bt.actual_cum, borderColor: C.neutralLight, borderWidth: 1.5 }] },
       options: lineOpts({ scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 5, maxRotation: 0 } }, y: axisMoney(base) },
         plugins: { legend: { display: true, labels: { boxWidth: 12, boxHeight: 2 } }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${money(c.raw)}` } } } }),
     });
@@ -177,7 +178,7 @@ async function scenarios(el) {
           ${kpi({ label: 'Lowest point', value: money(s.min_balance, '') + `<small>${f.base}</small>`, foot: `${fmtDate(s.min_date)} · baseline ${money(b.min_balance)}`, color: SERIES[3] })}
           ${kpi({ label: 'Account breaches', value: s.account_breaches.length, foot: `baseline ${b.account_breaches.length}`, color: s.account_breaches.length > b.account_breaches.length ? STATUS.critical : STATUS.good })}</div>
         <div class="card mt"><div class="card-head"><h2>Baseline vs scenario</h2></div><div class="card-body">
-          ${legend([['Baseline', SERIES[0], 'line'], ['Scenario', SERIES[1], 'line'], ['Baseline 80% range', 'rgba(57,135,229,.3)']])}<div class="chart tall"><canvas id="c-s"></canvas></div>
+          ${legend([['Scenario', C.lead, 'line'], ['Baseline', C.neutralLight, 'line'], ['Baseline 80% range', 'rgba(138,145,163,.25)']])}<div class="chart tall"><canvas id="c-s"></canvas></div>
           ${s.account_breaches.length ? `<div class="mt">${s.account_breaches.map((x) => `<div class="callout bad" style="margin-bottom:6px"><b>${esc(x.account)}</b> below minimum from ${fmtDate(x.date)}</div>`).join('')}</div>` : ''}
           ${s.buffer_breach_date ? `<div class="callout bad mt">Group buffer breached on ${fmtDate(s.buffer_breach_date)}</div>` : ''}</div></div>`;
       forecastChart(out.querySelector('#c-s'), f, s);

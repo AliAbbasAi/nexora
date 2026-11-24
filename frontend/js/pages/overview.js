@@ -1,4 +1,4 @@
-import { api, state, esc, money, pct, kpi, icon, chart, lineOpts, axisMoney, legend, shortDate, fmtDate, riskBadge, scoreChip, SERIES, STATUS, toast } from '../ui.js';
+import { api, state, esc, money, pct, kpi, icon, chart, lineOpts, axisMoney, legend, shortDate, fmtDate, riskBadge, scoreChip, SERIES, STATUS, C, leadGradient, toast } from '../ui.js';
 
 export async function renderOverview(view, _rest, ctx) {
   const o = await api('/api/overview');
@@ -35,7 +35,7 @@ export async function renderOverview(view, _rest, ctx) {
   const fx = o.fx, pay = o.payments, liq = o.liquidity;
   view.innerHTML = `
     <div class="page-head"><div><h1>Command Center</h1>
-      <p>Group-wide view of currency risk, payment integrity and liquidity, in ${esc(base)}.</p></div>
+      <p>Currency risk, supplier payments and cash across the group, in ${esc(base)}</p></div>
       <div class="actions"><button class="btn" id="refresh">Refresh</button></div></div>
 
     <div class="grid g-4">
@@ -53,7 +53,7 @@ export async function renderOverview(view, _rest, ctx) {
     <div class="grid g-2-1 mt">
       <div class="card"><div class="card-head"><h2>13-week cash outlook</h2><span class="sub">${esc(base)} · scheduled items + statistical baseline</span>
         <div class="right"><a href="#/liquidity/forecast" class="btn sm ghost">Open forecast →</a></div></div>
-        <div class="card-body">${liq ? legend([['Projected balance', SERIES[0], 'line'], ['80% range', 'rgba(57,135,229,.25)']]) + '<div class="chart"><canvas id="c-liq"></canvas></div>' : '<div class="empty">No bank accounts</div>'}</div></div>
+        <div class="card-body">${liq ? legend([['Projected balance', C.lead, 'line'], ['80% range', C.leadFill]]) + '<div class="chart"><canvas id="c-liq"></canvas></div>' : '<div class="empty">No bank accounts</div>'}</div></div>
       <div class="card"><div class="card-head"><h2>Automated insights</h2><span class="sub">${o.insights.length} findings</span></div>
         <div class="card-body" style="padding-top:4px;max-height:392px;overflow:auto">${o.insights.map((i) => `
           <div class="insight"><div class="ico ${i.level}">${icon(i.level)}</div><div class="txt">
@@ -66,7 +66,7 @@ export async function renderOverview(view, _rest, ctx) {
     <div class="grid g-2 mt">
       <div class="card"><div class="card-head"><h2>Largest currency positions</h2><span class="sub">net, valued in ${esc(base)}</span>
         <div class="right"><a href="#/fx/exposure" class="btn sm ghost">FX Intelligence →</a></div></div>
-        <div class="card-body">${fx ? '<div class="chart short"><canvas id="c-fx"></canvas></div>' : '<div class="empty">No exposures</div>'}</div></div>
+        <div class="card-body">${fx ? rankList(fx.top) : '<div class="empty">No exposures</div>'}</div></div>
       <div class="card"><div class="card-head"><h2>Payments needing review</h2><span class="sub">highest risk first</span>
         <div class="right"><a href="#/payments/alerts" class="btn sm ghost">Review queue →</a></div></div>
         <div class="card-body" style="padding:0">${pay && pay.top_alerts.length ? `<table><thead><tr><th>Score</th><th>Supplier</th><th class="r">Amount</th><th>Main reason</th></tr></thead><tbody>
@@ -82,22 +82,22 @@ export async function renderOverview(view, _rest, ctx) {
     chart(view.querySelector('#c-liq'), {
       type: 'line',
       data: { labels: liq.dates.map(shortDate), datasets: [
-        { label: '80% high', data: liq.hi80, borderWidth: 0, backgroundColor: 'rgba(57,135,229,.16)', fill: '+1', pointHitRadius: 0 },
+        { label: '80% high', data: liq.hi80, borderWidth: 0, backgroundColor: C.leadFaint, fill: '+1', pointHitRadius: 0 },
         { label: '80% low', data: liq.lo80, borderWidth: 0, fill: false, pointHitRadius: 0 },
-        { label: 'Projected', data: liq.path, borderColor: SERIES[0] },
+        { label: 'Projected', data: liq.path, borderColor: C.lead, backgroundColor: (ctx) => leadGradient(ctx, 0.18), fill: 'start', cubicInterpolationMode: 'monotone' },
       ] },
       options: lineOpts({ scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 7, maxRotation: 0 } }, y: axisMoney(base) },
         plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${money(c.raw)}` } } } }),
     });
   }
-  if (fx) {
-    const top = fx.top;
-    chart(view.querySelector('#c-fx'), {
-      type: 'bar',
-      data: { labels: top.map((t) => t.currency), datasets: [{ data: top.map((t) => t.net_base),
-        backgroundColor: top.map((t) => t.net_base >= 0 ? SERIES[0] : SERIES[1]), borderSkipped: false, barPercentage: .6 }] },
-      options: { indexAxis: 'y', scales: { x: axisMoney(base), y: { grid: { display: false } } },
-        plugins: { tooltip: { callbacks: { label: (c) => `Net ${money(c.raw)} · hedged ${pct(top[c.dataIndex].hedge_ratio, 0)}` } } } },
-    });
-  }
+}
+
+// Secondary data is a ranked list with thin bars, not a second chart competing with the outlook
+function rankList(top) {
+  const max = Math.max(...top.map((t) => Math.abs(t.net_base)), 1);
+  return `<div class="rank-head"><span>Ccy</span><span>Net position</span><span class="r">${state.base}</span><span class="r">Hedged</span></div>
+    ${top.map((t, i) => `<div class="rank-row"><span class="mono">${t.currency}</span>
+      <div class="rank-bar"><span class="${i === 0 ? 'lead' : ''}" style="width:${(Math.abs(t.net_base) / max) * 100}%"></span></div>
+      <span class="num r">${money(t.net_base, '')}</span><span class="num r muted">${pct(t.hedge_ratio, 0)}</span></div>`).join('')}
+    <p class="note" style="margin:12px 0 0">Negative means you owe the currency</p>`;
 }
