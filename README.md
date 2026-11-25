@@ -51,17 +51,18 @@ After that it works offline with the cached rates and checks for new ones each t
 
 ## 5. Importing your own data
 
-| File | Required columns | Notes |
-|---|---|---|
-| Bank accounts | name, currency, opening_balance, opening_date | optional: bank, min_balance |
-| Cash flows | account, date, amount | + is_scheduled = yes for known future items |
-| Suppliers | name | bank_account = the approved account on your master file |
-| Payments | supplier, payment_date, amount, currency | paid_to_account = where the money actually went |
-| FX exposures | currency, amount, category | positive = you receive, negative = you owe |
-| FX hedges | currency, amount | selling forward = negative amount |
+NEXORA needs four spreadsheet files saved as CSV. The **Your data** page shows each one with example rows, an explanation of every column, an empty template and, while the demo company is loaded, the demo company's own file to open in Excel.
 
-Imports are checked row by row. If any row is wrong, **nothing is saved** and you get a list of the exact problems, with row numbers.
-Currencies must be among the ~30 the ECB publishes (USD, EUR, GBP, JPY, CNY, INR, MXN, BRL, CAD, AUD, CHF and others).
+| Step | File | Required columns | Switches on |
+|---|---|---|---|
+| 1 | Bank accounts | name, currency, opening_balance, opening_date | Cash outlook |
+| 2 | Cash flows | account, date, amount (+ is_scheduled = yes for known future payments) | Cash outlook |
+| 3 | Supplier payments | supplier, payment_date, amount, currency (+ invoice_number, paid_to_account, supplier_bank_account) | Payment checks |
+| 4 | Foreign-currency items | currency, amount, type (receivable, payable, expected_receipt, expected_payment, hedge_sell, hedge_buy) | Currency risk |
+
+Amounts in the foreign-currency file are always positive; the type gives the direction. Imports are checked row by row. If any row is wrong, **nothing is saved** and you get a list of the exact problems, with row numbers.
+
+The demo company, *Harborline Home Goods*, is a fictional US business that recently expanded into Germany, the UK and Mexico and buys from a supplier in China. Six issues are planted in it for the app to find; they are listed on the Command Center.
 
 ## 6. Technical summary (for a future developer)
 
@@ -72,7 +73,7 @@ Currencies must be among the ~30 the ECB publishes (USD, EUR, GBP, JPY, CNY, INR
   * `routers/*.py`: REST API, documented automatically at **http://localhost:8000/docs**
 * **Frontend:** plain HTML, CSS and JavaScript modules (`frontend/`), plus Chart.js loaded from a CDN. There is no build step.
 * **Database:** one file, `data/nexora.db`. To move to PostgreSQL, set the environment variable `NEXORA_DATABASE_URL`.
-* **Tests:** install `requirements-dev.txt`, then `.venv\Scripts\python -m pytest` runs 23 tests on an isolated temporary database.
+* **Tests:** install `requirements-dev.txt`, then `.venv\Scripts\python -m pytest` runs 29 tests on an isolated temporary database.
 * **Start manually:** `.venv\Scripts\python -m uvicorn backend.app.main:app --port 8000`
 
 ### Deploying online

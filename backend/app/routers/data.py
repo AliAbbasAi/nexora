@@ -22,7 +22,8 @@ def data_status(db: Session) -> dict:
                      "user": db.query(m).filter(m.source == "user").count()}
     return {"counts": counts, "has_demo": any(v["demo"] for v in counts.values()),
             "has_user": any(v["user"] for v in counts.values()),
-            "rates": md.rate_status(db), "planted_issues": demo_data.planted_issues(db)}
+            "rates": md.rate_status(db), "planted_issues": demo_data.planted_issues(db),
+            "company": demo_data.company()}
 
 
 @router.get("/status")
@@ -82,6 +83,31 @@ def clear_user(dataset: str = "all", db: Session = Depends(get_db)):
 @router.get("/templates")
 def templates():
     return {k: {kk: v[kk] for kk in ("title", "required", "optional", "help")} for k, v in data_io.TEMPLATES.items()}
+
+
+@router.get("/data-guide")
+def data_guide(db: Session = Depends(get_db)):
+    """The four files the app asks for, explained in plain words, with example rows and counts."""
+    st = data_status(db)
+    c = st["counts"]
+    counts = {"bank_accounts": c["bank_accounts"], "cash_flows": c["cash_flows"], "payments": c["payments"],
+              "fx_items": {k: c["exposures"][k] + c["hedges"][k] for k in ("demo", "user")}}
+    out = []
+    for g in data_io.GUIDED_FILES:
+        t = data_io.TEMPLATES[g["kind"]]
+        out.append({**g, "title": t["title"], "help": t["help"], "required": t["required"],
+                    "column_order": t["required"] + t["optional"], "example": t["example"], "count": counts[g["kind"]]})
+    return {"files": out, "company": demo_data.company(), "has_demo": st["has_demo"]}
+
+
+@router.get("/samples/{kind}.csv", response_class=PlainTextResponse)
+def sample(kind: str, db: Session = Depends(get_db)):
+    if kind not in {g["kind"] for g in data_io.GUIDED_FILES}:
+        raise HTTPException(404, "Unknown sample")
+    if not data_status(db)["has_demo"]:
+        raise HTTPException(409, "Load the demo company first; the sample files are its data.")
+    return PlainTextResponse(data_io.sample_csv(db, kind), media_type="text/csv",
+                             headers={"Content-Disposition": f"attachment; filename=nexora_sample_{kind}.csv"})
 
 
 @router.get("/templates/{kind}.csv", response_class=PlainTextResponse)

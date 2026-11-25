@@ -1,13 +1,13 @@
 import { api, state, esc, money, full, pct, signedPct, kpi, tabs, chart, lineOpts, axisMoney, legend, shortDate, fmtDate,
   demoTag, modal, toast, confirmDialog, empty, SERIES, STATUS, C, leadGradient } from '../ui.js';
 
-const TABS = [['positions', 'Cash positions', '#/liquidity/positions'], ['forecast', '13-week forecast', '#/liquidity/forecast'],
-  ['scenarios', 'Scenario simulator', '#/liquidity/scenarios'], ['scheduled', 'Scheduled items & accounts', '#/liquidity/scheduled']];
+const TABS = [['positions', 'Cash today', '#/liquidity/positions'], ['forecast', 'Next 13 weeks', '#/liquidity/forecast'],
+  ['scenarios', 'What if…', '#/liquidity/scenarios'], ['scheduled', 'Known future payments', '#/liquidity/scheduled']];
 
 export async function renderLiquidity(view, rest) {
   const tab = rest[0] || 'positions';
-  view.innerHTML = `<div class="page-head"><div><h1>Global Liquidity Intelligence</h1>
-    <p>Cash across every bank account and currency, valued at real ECB rates, with a 13-week forecast and stress scenarios</p></div></div>
+  view.innerHTML = `<div class="page-head"><div><h1>Cash outlook</h1>
+    <p>How much cash each country office has today, whether any account will run short in the next 13 weeks, and what happens if customers pay late or costs rise</p></div></div>
     ${tabs(TABS, tab)}<div id="liq-body"></div>`;
   const body = view.querySelector('#liq-body');
   await ({ positions, forecast, scenarios, scheduled }[tab] || positions)(body);
@@ -87,6 +87,7 @@ async function forecast(el) {
   const b = f.baseline, base = f.base, bt = f.backtest;
   const change = b.end_balance - f.start_balance_base;
   el.innerHTML = `
+    <div class="explain"><b>How this is built:</b> payments you already know about (payroll, tax, contracts) are used exactly; everything else is projected from your last 13 weeks of bank activity. The shaded band shows how far reality could reasonably drift.</div>
     <div class="grid g-4">
       ${kpi({ label: 'Cash today', value: money(f.start_balance_base, '') + `<small>${base}</small>` })}
       ${kpi({ label: 'In 13 weeks', value: money(b.end_balance, '') + `<small>${base}</small>`, foot: `${change >= 0 ? '+' : ''}${money(change)}`, color: change >= 0 ? STATUS.good : STATUS.serious })}
@@ -148,7 +149,8 @@ async function scenarios(el) {
   ];
   el.innerHTML = `<div class="grid g-1-2">
     <div class="card"><div class="card-head"><h2>Scenario inputs</h2></div><div class="card-body">
-      <div class="form-row" style="margin-bottom:10px"><span class="small muted">Presets:</span>
+      <p class="note" style="margin-top:0">Pick a ready-made situation or set your own, then compare it with the normal forecast</p>
+      <div class="form-row" style="margin-bottom:10px"><span class="small muted">Try:</span>
         <button class="btn sm" data-p="slow">Slow collections</button><button class="btn sm" data-p="recession">Demand shock</button>
         <button class="btn sm" data-p="inflation">Cost inflation</button><button class="btn sm" data-p="fx">FX shock</button></div>
       ${fields.map(([k, l, mn, mx, st]) => `<label class="field" style="margin-top:10px">${l} <span class="num" data-out="${k}">0</span>

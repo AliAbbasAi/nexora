@@ -64,8 +64,8 @@ export function scoreChip(score) {
   return `<span class="score num" style="background:${bg};color:${fg}">${score}</span>`;
 }
 export function statusBadge(s) {
-  return { open: '<span class="badge neutral">Open</span>', cleared: `<span class="badge good">${icon('good')}Cleared</span>`,
-    confirmed_issue: `<span class="badge critical">${icon('critical')}Confirmed issue</span>` }[s] || s;
+  return { open: '<span class="badge neutral">Not reviewed</span>', cleared: `<span class="badge good">${icon('good')}Fine</span>`,
+    confirmed_issue: `<span class="badge critical">${icon('critical')}Problem</span>` }[s] || s;
 }
 export const demoTag = (src) => src === 'demo' ? '<span class="badge demo" title="Synthetic sample record">Demo</span>' : '';
 

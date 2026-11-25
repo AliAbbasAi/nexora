@@ -333,3 +333,54 @@ tr.clickable:focus-visible td:first-child { box-shadow: inset 2px 0 0 var(--acce
 #view > div > *:nth-child(4) { animation-delay: 120ms; }
 #view > div > *:nth-child(5) { animation-delay: 160ms; }
 #view > div > .loading { animation: none; }
+
+/* ---------- Command Center: how it works, module cards, checklist, alerts */
+.how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.how li { display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface-0); }
+.how-n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 500 12px/1 var(--mono); color: var(--text-primary); border: 1px solid var(--hairline-strong); }
+.how b { display: block; font-weight: 500; }
+.how span:not(.how-n) { display: block; font-size: 12px; line-height: 16px; color: var(--text-muted); margin-top: 4px; }
+.story .story-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.story p { margin-bottom: 12px; max-width: 900px; }
+.module-card { display: flex; flex-direction: column; padding: 20px; color: inherit; text-decoration: none; transition: border-color 150ms var(--ease), background-color 150ms var(--ease); }
+.module-card:hover { text-decoration: none; border-color: var(--hairline-strong); background: var(--surface-2); }
+.module-top { display: flex; align-items: center; }
+.module-open { margin-left: auto; font-size: 12px; color: var(--accent); }
+.module-q { color: var(--text-secondary); margin: 8px 0 16px; min-height: 40px; }
+.module-figure { font: 500 28px/1 var(--mono); letter-spacing: -0.02em; }
+.module-figure.bad { color: #ff9592; }
+.module-figure.warn { color: #f5c15a; }
+.module-figure.good { color: var(--positive); }
+.module-label { font-size: 12px; line-height: 16px; color: var(--text-muted); margin-top: 8px; }
+.module-foot { font-size: 13px; color: var(--text-secondary); margin-top: 12px; }
+.module-empty { color: var(--text-muted); padding: 12px 0; flex: 1; }
+.module-gives { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hairline); font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.module-card .module-foot { margin-bottom: 16px; }
+.insight-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--hairline); color: var(--text-primary); text-decoration: none; }
+.insight-row:last-of-type { border-bottom: 0; }
+.insight-row:hover { text-decoration: none; }
+.insight-row:hover .insight-go { color: var(--accent); }
+.insight-text { flex: 1; }
+.insight-mod { display: block; font-size: 12px; line-height: 16px; color: var(--text-muted); margin-bottom: 2px; }
+.insight-go { font-size: 12px; color: var(--text-muted); padding-top: 18px; }
+[class^='dot-'] { flex: none; width: 6px; height: 6px; border-radius: 50%; margin-top: 25px; background: var(--text-muted); }
+.dot-critical { background: var(--critical); }
+.dot-warning { background: var(--warning); }
+.checklist { list-style: none; margin: 0; padding: 0; }
+.checklist li { display: flex; gap: 12px; padding: 8px 0; }
+.checklist .check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--hairline-strong); display: grid; place-items: center; font-size: 12px; color: var(--bg); }
+.checklist li.done .check { background: var(--positive); border-color: var(--positive); }
+.checklist b { display: block; font-weight: 500; }
+.checklist span:not(.check) { display: block; font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.checklist li.done b { color: var(--text-secondary); }
+.explain { font-size: 13px; line-height: 20px; color: var(--text-secondary); padding: 12px 16px; border-left: 2px solid var(--hairline-strong); margin-bottom: 16px; max-width: 900px; }
+.explain b { color: var(--text-primary); font-weight: 500; }
+.hero-figure { font: 500 40px/1 var(--mono); letter-spacing: -0.03em; margin: 8px 0; }
+.example-table { margin-top: 12px; border: 1px solid var(--hairline); border-radius: var(--radius); overflow: auto; }
+.example-table table th, .example-table table td { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+.example-table th:first-child, .example-table td:first-child { padding-left: 10px; }
+.col-guide { margin: 12px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 12px; line-height: 18px; }
+.col-guide dt { font-family: var(--mono); color: var(--text-primary); }
+.col-guide dd { margin: 0; color: var(--text-muted); }
+.file-step { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--hairline-strong); font: 500 12px/1 var(--mono); margin-right: 8px; }
+@media (max-width: 1180px) { .how { grid-template-columns: 1fr; } }

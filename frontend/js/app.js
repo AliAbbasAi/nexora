@@ -9,10 +9,10 @@ import { renderSettings } from './pages/settings.js';
 
 const ROUTES = {
   overview: { title: 'Command Center', render: renderOverview },
-  fx: { title: 'FX Intelligence', render: renderFx },
-  payments: { title: 'Payment Intelligence', render: renderPayments },
-  liquidity: { title: 'Global Liquidity Intelligence', render: renderLiquidity },
-  data: { title: 'Data Sources', render: renderData },
+  fx: { title: 'Currency risk', render: renderFx },
+  payments: { title: 'Payment checks', render: renderPayments },
+  liquidity: { title: 'Cash outlook', render: renderLiquidity },
+  data: { title: 'Your data', render: renderData },
   settings: { title: 'Settings', render: renderSettings },
 };
 
@@ -31,8 +31,8 @@ export async function refreshStatus() {
   const banner = document.getElementById('demo-banner');
   banner.innerHTML = s.has_demo
     ? `<div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
-       <span><b>Demo data loaded.</b> Companies, payments, balances and exposures shown are <b>synthetic samples</b> for exploring NEXORA. Exchange rates are real ECB data. </span>
-       <a href="#/data" style="margin-left:auto;white-space:nowrap">Manage data →</a></div>` : '';
+       <span>You are looking at <b>${esc(s.company.name)}</b>, a fictional company. Its payments, balances and currency items are <b>synthetic samples</b>; the exchange rates are real ECB data.</span>
+       <a href="#/data" style="margin-left:auto;white-space:nowrap">Use your own data →</a></div>` : '';
   return s;
 }
 

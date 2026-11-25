@@ -1,8 +1,8 @@
 import { api, state, esc, money, full, pct, kpi, tabs, chart, axisMoney, legend, fmtDate, riskBadge, scoreChip, statusBadge,
   demoTag, modal, toast, empty, download, SERIES, STATUS, C } from '../ui.js';
 
-const TABS = [['alerts', 'Review queue', '#/payments/alerts'], ['duplicates', 'Duplicate invoices', '#/payments/duplicates'],
-  ['suppliers', 'Supplier risk', '#/payments/suppliers'], ['analytics', 'Overview', '#/payments/analytics']];
+const TABS = [['alerts', 'Needs review', '#/payments/alerts'], ['duplicates', 'Possible duplicates', '#/payments/duplicates'],
+  ['suppliers', 'Suppliers', '#/payments/suppliers']];
 
 let ctxRef = null;
 
@@ -10,20 +10,24 @@ export async function renderPayments(view, rest, ctx) {
   ctxRef = ctx;
   const tab = rest[0] || 'alerts';
   const s = await api('/api/payments/summary');
-  view.innerHTML = `<div class="page-head"><div><h1>Payment Intelligence</h1>
-    <p>Every payment is scored 0–100 by control rules plus a machine-learning anomaly model trained on your own payment history. Each flag comes with the exact reasons.</p></div>
-    <div class="actions"><button class="btn" id="export">Export flagged (CSV)</button></div></div>
-    ${s.empty ? '' : `<div class="grid g-4" style="margin-bottom:18px">
-      ${kpi({ label: 'Open high-risk', value: s.open_high, foot: `${s.open_medium} medium-risk open`, color: STATUS.critical })}
-      ${kpi({ label: 'Possible duplicates', value: s.duplicate_pairs, foot: `${money(s.duplicate_value_base)} potentially recoverable`, color: STATUS.warning })}
-      ${kpi({ label: 'Payments analysed', value: full(s.payments), foot: `${money(s.total_base)} · ${fmtDate(s.date_from)} – ${fmtDate(s.date_to)}` })}
-      ${kpi({ label: 'Review outcomes', value: `${s.cleared} <small>cleared</small>`, foot: `${s.confirmed_issues} confirmed issue(s)`, color: STATUS.good })}
-    </div>`}
+  view.innerHTML = `<div class="page-head"><div><h1>Payment checks</h1>
+    <p>Every supplier payment gets a risk score from 0 to 100, and each flag says exactly why. Open a flagged payment, check it, then mark it as fine or as a problem</p></div>
+    <div class="actions"><button class="btn" id="export">Download flagged payments (CSV)</button></div></div>
+    ${s.empty ? '' : `<div class="grid g-3" style="margin-bottom:16px">
+      ${kpi({ label: 'Waiting for your review', value: s.open_high + s.open_medium, foot: `${s.open_high} high risk · ${s.open_medium} medium risk` })}
+      ${kpi({ label: 'Possible duplicate payments', value: s.duplicate_pairs, foot: `${money(s.duplicate_value_base)} you may be able to ask back` })}
+      ${kpi({ label: 'Payments checked', value: full(s.payments), foot: `${money(s.total_base)} from ${fmtDate(s.date_from)} to ${fmtDate(s.date_to)}` })}
+    </div>
+    <details style="margin-bottom:16px"><summary>What NEXORA checks for</summary><div class="explain" style="margin-top:8px">
+      Money sent to a bank account that is not on the supplier record · a payment soon after a supplier changed bank details ·
+      the same invoice paid twice · one bill split into several payments to stay under your ${money(s.threshold)} approval limit ·
+      an amount far outside what that supplier is normally paid · brand-new suppliers, weekend payments and large round amounts ·
+      plus a machine-learning check that spots payments unlike all the others. High risk = 60 or more, medium = 35 to 59.</div></details>`}
     ${tabs(TABS, tab)}<div id="pay-body"></div>`;
   view.querySelector('#export').onclick = () => download('/api/payments/export.csv?level=flagged');
   const body = view.querySelector('#pay-body');
-  if (s.empty) { body.innerHTML = empty('No payments yet. Import a payments CSV or load demo data.', '<a class="btn" href="#/data">Go to Data Sources</a>'); return; }
-  const fn = { alerts, duplicates, suppliers, analytics }[tab] || alerts;
+  if (s.empty) { body.innerHTML = empty('No payments yet. Upload your supplier payments file or try the demo company.', '<a class="btn" href="#/data">Go to Your data</a>'); return; }
+  const fn = { alerts, duplicates, suppliers }[tab] || alerts;
   await fn(body, rest.slice(1), s);
 }
 
@@ -32,9 +36,9 @@ const filters = { level: 'flagged', status: 'open', q: '' };
 
 async function alerts(el, rest) {
   el.innerHTML = `<div class="toolbar">
-      <div class="seg" id="f-level">${[['flagged', 'Flagged'], ['high', 'High'], ['medium', 'Medium'], ['all', 'All payments']].map(([v, l]) => `<button data-v="${v}" class="${filters.level === v ? 'active' : ''}">${l}</button>`).join('')}</div>
-      <div class="seg" id="f-status">${[['open', 'Open'], ['cleared', 'Cleared'], ['confirmed_issue', 'Confirmed'], ['all', 'Any status']].map(([v, l]) => `<button data-v="${v}" class="${filters.status === v ? 'active' : ''}">${l}</button>`).join('')}</div>
-      <input class="grow" id="f-q" placeholder="Search supplier, invoice or description…" value="${esc(filters.q)}">
+      <div class="seg" id="f-level">${[['flagged', 'Flagged'], ['high', 'High risk'], ['medium', 'Medium risk'], ['all', 'All payments']].map(([v, l]) => `<button data-v="${v}" class="${filters.level === v ? 'active' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg" id="f-status">${[['open', 'Not reviewed'], ['cleared', 'Marked fine'], ['confirmed_issue', 'Marked as problem'], ['all', 'Any']].map(([v, l]) => `<button data-v="${v}" class="${filters.status === v ? 'active' : ''}">${l}</button>`).join('')}</div>
+      <input class="grow" id="f-q" placeholder="Search" value="${esc(filters.q)}">
     </div><div class="card"><div id="list"></div></div>`;
   const load = async () => {
     const box = el.querySelector('#list');
@@ -81,14 +85,14 @@ function openPayment(id, p, reload) {
       ${p.reasons.length ? `<ul class="reasons">${p.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '<p class="muted small">No risk indicators.</p>'}
       <label class="field" style="margin-top:14px">Review note<textarea name="note" rows="3" placeholder="What did you check? e.g. called supplier on known number">${esc(p.review_note)}</textarea></label>`,
     actions: [
-      { label: 'Reopen', onClick: async (m) => save('open', m) },
-      { label: 'Confirm issue', kind: 'danger', onClick: async (m) => save('confirmed_issue', m) },
-      { label: 'Clear (legitimate)', kind: 'primary', onClick: async (m) => save('cleared', m) },
+      { label: 'Undo review', onClick: async (m) => save('open', m) },
+      { label: 'Mark as problem', kind: 'danger', onClick: async (m) => save('confirmed_issue', m) },
+      { label: 'Mark as fine', kind: 'primary', onClick: async (m) => save('cleared', m) },
     ],
   });
   async function save(status, m) {
     await api(`/api/payments/${id}/review`, { method: 'POST', body: { status, note: m.querySelector('[name=note]').value } });
-    toast(status === 'cleared' ? 'Marked as legitimate' : status === 'confirmed_issue' ? 'Marked as confirmed issue' : 'Reopened');
+    toast(status === 'cleared' ? 'Marked as fine' : status === 'confirmed_issue' ? 'Marked as a problem' : 'Review undone');
     ctxRef && ctxRef.updateAlertCount();
     if (location.hash.split('/').length > 3) history.replaceState(null, '', '#/payments/alerts');
     // Re-render the whole page so the summary tiles reflect the new review status too.
@@ -139,33 +143,4 @@ async function suppliers(el) {
       } }],
     });
   });
-}
-
-// ------------------------------------------------------------------ analytics
-async function analytics(el, _r, s) {
-  const m = s.monthly;
-  el.innerHTML = `<div class="grid g-2">
-    <div class="card"><div class="card-head"><h2>Monthly payment volume</h2><span class="sub">${state.base}</span></div>
-      <div class="card-body"><div class="chart"><canvas id="c-m"></canvas></div></div></div>
-    <div class="card"><div class="card-head"><h2>Flagged payments per month</h2><span class="sub">medium + high risk</span></div>
-      <div class="card-body"><div class="chart"><canvas id="c-f"></canvas></div></div></div>
-    </div>
-    <div class="grid g-2 mt">
-      <div class="card"><div class="card-head"><h2>Risk score distribution</h2></div><div class="card-body"><div class="chart short"><canvas id="c-d"></canvas></div></div></div>
-      <div class="card"><div class="card-head"><h2>How scoring works</h2></div><div class="card-body note" style="font-size:13px">
-        <p><b>Control rules</b> (each adds points with a written reason): payment to an account not on the supplier record (+35); bank details changed in the last 30 days (+25);
-        possible duplicate (+30); split payments around the approval threshold (+30); amount far outside the supplier's range (+12/+25); just under the approval threshold of
-        ${money(s.threshold)} (+15); paid before invoice date (+15); new supplier (+10); weekend (+10); large round amount (+5).</p>
-        <p><b>Machine learning</b>: an Isolation Forest (unsupervised) is trained on your own payments each time scores are calculated. Payments more unusual than 95% / 98% of all others add +12 / +25.</p>
-        <p><b>Levels</b>: High ≥ 60, Medium 35–59, Low &lt; 35. Scores are capped at 100. Thresholds can be changed in Settings.</p></div></div>
-    </div>`;
-  chart(el.querySelector('#c-m'), { type: 'bar', data: { labels: m.months, datasets: [{ data: m.total, backgroundColor: m.total.map((_, i) => i === m.total.length - 1 ? C.lead : C.neutralMid), barPercentage: .7 }] },
-    options: { scales: { y: axisMoney(), x: { grid: { display: false } } }, plugins: { tooltip: { callbacks: { label: (c) => `${money(c.raw)} · ${m.count[c.dataIndex]} payments` } } } } });
-  chart(el.querySelector('#c-f'), { type: 'bar', data: { labels: m.months, datasets: [{ data: m.flagged, backgroundColor: m.flagged.map((_, i) => i === m.flagged.length - 1 ? C.lead : C.neutralMid), barPercentage: .7 }] },
-    options: { scales: { y: { ticks: { precision: 0 } }, x: { grid: { display: false } } }, plugins: { tooltip: { callbacks: { label: (c) => `${c.raw} flagged` } } } } });
-  const bins = ['0–9', '10–19', '20–34', '35–49', '50–59', '60–79', '80–100'];
-  chart(el.querySelector('#c-d'), { type: 'bar', data: { labels: bins, datasets: [{ data: s.score_distribution,
-    backgroundColor: bins.map((_, i) => i < 3 ? C.neutralMid : i < 5 ? STATUS.warning : STATUS.critical), barPercentage: .7 }] },
-    options: { scales: { y: { type: 'logarithmic', title: { display: true, text: 'Payments (log scale)' } }, x: { grid: { display: false }, title: { display: true, text: 'Risk score' } } },
-      plugins: { tooltip: { callbacks: { label: (c) => `${c.raw} payments` } } } } });
 }

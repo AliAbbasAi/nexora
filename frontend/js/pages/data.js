@@ -1,43 +1,58 @@
 import { api, esc, fmtDate, toast, confirmDialog, download } from '../ui.js';
 
-const ORDER = ['bank_accounts', 'cash_flows', 'suppliers', 'payments', 'exposures', 'hedges'];
-
+// "Your data": the four files NEXORA needs, explained with real example rows.
 export async function renderData(view, _rest, ctx) {
-  const [st, tpl] = await Promise.all([ctx.refreshStatus(), api('/api/templates')]);
+  const [st, g] = await Promise.all([ctx.refreshStatus(), api('/api/data-guide')]);
   const r = st.rates;
-  view.innerHTML = `<div class="page-head"><div><h1>Data Sources</h1>
-    <p>Where every number in NEXORA comes from. Market data is real and downloaded automatically; company data is imported from CSV files you control.</p></div></div>
-    <div class="grid g-2">
-      <div class="card"><div class="card-head"><h2>Market data · live</h2><span class="badge good">Real data</span></div><div class="card-body">
-        <dl class="stat-list"><dt>Source</dt><dd>${esc(r.source)}</dd><dt>Latest fixing</dt><dd>${fmtDate(r.latest_date)}</dd>
-          <dt>History</dt><dd>${fmtDate(r.first_date)} – ${fmtDate(r.latest_date)} (${r.trading_days} days)</dd>
-          <dt>Last checked</dt><dd>${r.last_checked_utc ? new Date(r.last_checked_utc + 'Z').toLocaleString() : '—'}</dd><dt>Currencies</dt><dd>${st.currencies.length}</dd></dl>
-        <div class="form-row mt"><button class="btn primary" id="refresh">Check for new rates</button></div>
-        <p class="note">Checked automatically every time NEXORA starts. Free, no API key. Cached locally so the app works offline with the last downloaded data.</p></div></div>
-      <div class="card"><div class="card-head"><h2>Demo dataset</h2>${st.has_demo ? '<span class="badge demo">Loaded</span>' : '<span class="badge neutral">Not loaded</span>'}</div><div class="card-body">
-        <p class="secondary" style="margin-top:0">A fictional company used to explore features. All records are tagged “Demo” and excluded the moment you remove them. Known issues are deliberately planted so you can verify detection:</p>
-        ${st.planted_issues.length ? `<ul class="reasons">${st.planted_issues.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
-        <div class="form-row mt"><button class="btn ${st.has_demo ? '' : 'primary'}" id="load-demo">${st.has_demo ? 'Reset demo data' : 'Load demo data'}</button>
-          ${st.has_demo ? '<button class="btn danger" id="clear-demo">Remove demo data</button>' : ''}</div></div></div>
-    </div>
-    <div class="card mt"><div class="card-head"><h2>Your company data</h2><span class="sub">CSV import · validated before anything is saved</span>
-      ${st.has_user ? '<div class="right"><button class="btn sm danger" id="clear-user">Delete all my imported data</button></div>' : ''}</div>
-      <div class="card-body"><p class="note" style="margin-top:0">Recommended order: bank accounts → cash flows → suppliers → payments → exposures → hedges. Dates as YYYY-MM-DD. Download a template to see the exact columns.</p>
-      <div class="grid g-3">${ORDER.map((k) => {
-        const t = tpl[k], c = st.counts[k];
-        return `<div class="card" style="background:var(--surface-2)"><div class="card-body">
-          <div style="display:flex;align-items:center"><h3>${esc(t.title)}</h3><span class="muted small" style="margin-left:auto">${c.user} yours${c.demo ? ` · ${c.demo} demo` : ''}</span></div>
-          <p class="note">${esc(t.help)}</p>
-          <p class="small"><span class="muted">Required:</span> <span class="mono">${t.required.join(', ')}</span><br><span class="muted">Optional:</span> <span class="mono">${t.optional.join(', ') || '—'}</span></p>
-          <div class="dropzone" data-kind="${k}" tabindex="0" role="button">Drop CSV here or click to upload</div>
-          <input type="file" accept=".csv,text/csv" hidden data-file="${k}">
-          <div class="form-row" style="margin-top:10px"><button class="btn sm ghost" data-tpl="${k}">Download template</button>
-            <label class="small muted" style="margin-left:auto"><input type="checkbox" data-replace="${k}"> replace my existing</label></div>
-          <div data-result="${k}"></div></div></div>`;
-      }).join('')}</div></div></div>
-    <div class="card mt"><div class="card-body note">
-      <b>Privacy:</b> all company data is stored only in <span class="mono">data/nexora.db</span> on this computer. The only outbound connection is the download of public ECB exchange rates.
-      <b>Data integrity:</b> NEXORA never invents rates or company data. If a currency has no ECB rate it is rejected at import with a clear message.</div></div>`;
+
+  const fileCard = (f) => {
+    const mine = f.count.user, demo = f.count.demo;
+    return `<div class="card mt" id="file-${f.kind}"><div class="card-body">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="file-step">${f.step}</span><h2>${esc(f.title)}</h2>
+        <span class="small muted">· switches on <b class="secondary">${esc(f.feeds)}</b></span>
+        <span class="small muted" style="margin-left:auto">${mine ? `${mine} rows of yours` : 'None of yours yet'}${demo ? ` · ${demo} demo rows` : ''}</span>
+      </div>
+      <p class="secondary" style="margin:8px 0 4px">${esc(f.help)}</p>
+      <p class="small muted" style="margin:0">Where to get it: ${esc(f.where)}</p>
+      <div class="example-table"><table><thead><tr>${f.column_order.map((c) => `<th>${esc(c)}${f.required.includes(c) ? '' : ' <span class="muted">(optional)</span>'}</th>`).join('')}</tr></thead>
+        <tbody>${f.example.map((row) => `<tr>${row.map((v) => `<td class="mono">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <details style="margin-top:12px"><summary>What each column means</summary>
+        <dl class="col-guide">${f.column_order.map((c) => `<dt>${esc(c)}</dt><dd>${esc(f.columns[c] || '')}</dd>`).join('')}</dl></details>
+      <div class="grid g-2" style="margin-top:16px;align-items:start">
+        <div><div class="dropzone" data-kind="${f.kind}" tabindex="0" role="button">Drop your CSV file here, or click to choose it</div>
+          <input type="file" accept=".csv,text/csv" hidden data-file="${f.kind}">
+          <label class="small muted" style="display:block;margin-top:8px"><input type="checkbox" data-replace="${f.kind}"> Replace the ${esc(f.title.toLowerCase())} I uploaded before</label>
+          <div data-result="${f.kind}"></div></div>
+        <div class="form-row"><button class="btn sm" data-tpl="${f.kind}">Download empty template</button>
+          ${g.has_demo ? `<button class="btn sm ghost" data-sample="${f.kind}">Download the demo company's file</button>` : ''}</div>
+      </div></div></div>`;
+  };
+
+  view.innerHTML = `<div class="page-head"><div><h1>Your data</h1>
+    <p>NEXORA needs four simple spreadsheet files saved as CSV. Each one switches on part of the app; upload them in the order shown</p></div></div>
+
+    <div class="card"><div class="card-body">
+      ${g.has_demo ? `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="badge demo">Demo</span><h2>${esc(g.company.name)} is loaded</h2></div>
+        <p class="secondary" style="margin:8px 0 12px">${esc(g.company.story)}</p>
+        <div class="explain"><b>Learning tip:</b> download the demo company's file under each step below and open it in Excel. That is exactly the format to use for your own data. When you are ready, remove the demo and upload your files.</div>
+        <div class="form-row"><button class="btn danger" id="clear-demo">Remove demo company</button><button class="btn ghost" id="load-demo">Reset demo</button></div>`
+      : `<h2>Not ready with your own files?</h2>
+        <p class="secondary" style="margin:8px 0 12px">Load a small fictional company that has just expanded from the US into Germany, the UK and Mexico, with a supplier in China. Every record is labelled "Demo" and can be removed in one click.</p>
+        <button class="btn primary" id="load-demo">Load the demo company</button>`}
+    </div></div>
+
+    ${g.files.map(fileCard).join('')}
+
+    <div class="grid g-2 mt">
+      <div class="card"><div class="card-head"><h2>Exchange rates</h2><span class="badge good">Real data, automatic</span></div><div class="card-body">
+        <p class="secondary" style="margin-top:0">${esc(r.source)}. Latest: <b>${fmtDate(r.latest_date)}</b> · ${r.trading_days} days of history. Nothing to upload.</p>
+        <button class="btn sm" id="refresh">Check for new rates</button></div></div>
+      <div class="card"><div class="card-head"><h2>Privacy and rules</h2></div><div class="card-body note" style="font-size:13px">
+        <p style="margin-top:0">Your files are stored only in NEXORA's own database. The only outside connection is the download of public ECB exchange rates.</p>
+        <p>Dates are written YYYY-MM-DD. If any row is wrong, nothing is saved and you get a list of the exact problems, by row.</p>
+        ${st.has_user ? '<button class="btn sm danger" id="clear-user">Delete all data I uploaded</button>' : ''}</div></div>
+    </div>`;
 
   const after = async (msg) => { toast(msg); window.dispatchEvent(new Event('nexora:data-changed')); renderData(view, _rest, ctx); };
   view.querySelector('#refresh').onclick = async (e) => {
@@ -47,19 +62,20 @@ export async function renderData(view, _rest, ctx) {
   };
   view.querySelector('#load-demo').onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = 'Loading…';
-    await api('/api/demo/load', { method: 'POST' }); await after('Demo data loaded');
+    await api('/api/demo/load', { method: 'POST' }); await after('Demo company loaded');
   };
   const cd = view.querySelector('#clear-demo');
   if (cd) cd.onclick = async () => {
-    if (!(await confirmDialog('Remove demo data?', 'All synthetic demo records will be deleted. Your own imported data and exchange rates are kept.', 'Remove demo data'))) return;
-    await api('/api/demo/clear', { method: 'POST' }); await after('Demo data removed');
+    if (!(await confirmDialog('Remove the demo company?', 'All demo records are deleted. Anything you uploaded yourself is kept.', 'Remove demo'))) return;
+    await api('/api/demo/clear', { method: 'POST' }); await after('Demo company removed');
   };
   const cu = view.querySelector('#clear-user');
   if (cu) cu.onclick = async () => {
-    if (!(await confirmDialog('Delete all your imported data?', 'Every record you imported or entered (accounts, flows, suppliers, payments, exposures, hedges and review notes) will be permanently deleted. This cannot be undone.', 'Delete permanently'))) return;
+    if (!(await confirmDialog('Delete all your uploaded data?', 'Everything you uploaded or typed in (accounts, cash flows, suppliers, payments, currency items and review notes) is permanently deleted. This cannot be undone.', 'Delete permanently'))) return;
     await api('/api/data/clear-user?dataset=all', { method: 'POST' }); await after('Your data was deleted');
   };
   view.querySelectorAll('[data-tpl]').forEach((b) => b.onclick = () => download(`/api/templates/${b.dataset.tpl}.csv`));
+  view.querySelectorAll('[data-sample]').forEach((b) => b.onclick = () => download(`/api/samples/${b.dataset.sample}.csv`));
 
   const upload = async (kind, file) => {
     const box = view.querySelector(`[data-result="${kind}"]`);
@@ -69,10 +85,10 @@ export async function renderData(view, _rest, ctx) {
     fd.append('replace', view.querySelector(`[data-replace="${kind}"]`).checked ? 'true' : 'false');
     try {
       const res = await api(`/api/import/${kind}`, { method: 'POST', body: fd });
-      await after(`Imported ${res.imported} row(s)${res.new_suppliers ? `, created ${res.new_suppliers} supplier(s)` : ''}`);
+      await after(`Imported ${res.imported} row(s)${res.new_suppliers ? `, including ${res.new_suppliers} new supplier(s)` : ''}`);
     } catch (err) {
       const probs = err.detail && err.detail.problems;
-      box.innerHTML = `<div class="callout bad" style="margin-top:10px">${esc(err.message)}${probs ? `<ul class="err-list">${probs.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}</div>`;
+      box.innerHTML = `<div class="callout bad" style="margin-top:12px">${esc(err.message)}${probs ? `<ul class="err-list">${probs.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}</div>`;
     }
   };
   view.querySelectorAll('.dropzone').forEach((dz) => {

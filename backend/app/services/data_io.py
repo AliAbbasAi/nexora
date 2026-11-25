@@ -41,31 +41,92 @@ TEMPLATES: dict[str, dict] = {
     "payments": {
         "title": "Supplier payments",
         "required": ["supplier", "payment_date", "amount", "currency"],
-        "optional": ["invoice_number", "invoice_date", "paid_to_account", "description"],
-        "help": "supplier must match a supplier name (unknown names are created automatically). "
-                "paid_to_account: the account the money actually went to.",
-        "example": [["Example Supplier Ltd", "2026-10-03", 12500.00, "GBP", "INV-1043", "2026-09-12", "GB00XXXX00000000", "Raw materials"]],
+        "optional": ["invoice_number", "invoice_date", "paid_to_account", "supplier_bank_account", "supplier_country", "description"],
+        "help": "One row per payment you made to a supplier. New supplier names are added automatically.",
+        "example": [["Rhein Logistik", "2026-10-03", 14250.00, "EUR", "RL-2041", "2026-09-15", "DE89-0001", "DE89-0001", "Germany", "Freight October"],
+                    ["Cedar Packaging", "2026-10-07", 4480.50, "USD", "CP-0117", "2026-09-20", "US12-0042", "US12-0042", "United States", "Boxes"],
+                    ["Monterrey Plant Services", "2026-10-10", 380000.00, "MXN", "MP-0310", "2026-09-25", "MX55-0300", "MX55-0300", "Mexico", "Factory services"]],
+    },
+    "fx_items": {
+        "title": "Foreign-currency items",
+        "required": ["currency", "amount", "type"],
+        "optional": ["due_date", "description"],
+        "help": "Money you will receive or pay in a foreign currency, plus any hedges you have booked. Amounts are always positive.",
+        "example": [["EUR", 1150000, "receivable", "2027-01-15", "Invoices to German customers"],
+                    ["CNY", 5800000, "payable", "2027-01-30", "Component order from China"],
+                    ["EUR", 500000, "hedge_sell", "2027-01-30", "Forward contract with our bank"]],
     },
     "bank_accounts": {
         "title": "Bank accounts",
         "required": ["name", "currency", "opening_balance", "opening_date"],
         "optional": ["bank", "min_balance"],
-        "help": "opening_balance on opening_date; later movements come from the cash-flows file.",
-        "example": [["UK Operating", "GBP", 500000, "2026-01-01", "Example Bank", 100000]],
+        "help": "One row per bank account: its balance on a start date and the lowest balance you are comfortable with.",
+        "example": [["US Main Account", "USD", 3200000, "2026-06-01", "Your Bank USA", 750000],
+                    ["Germany Office", "EUR", 900000, "2026-06-01", "Your Bank Europe", 200000],
+                    ["Mexico Factory", "MXN", 9000000, "2026-06-01", "Your Bank Mexico", 3500000]],
     },
     "cash_flows": {
         "title": "Cash flows",
         "required": ["account", "date", "amount"],
         "optional": ["category", "description", "is_scheduled"],
-        "help": "account must match a bank account name. amount: positive = money in. "
-                "is_scheduled: yes for known future items (payroll, tax, loan repayments). "
-                "Suggested categories: customer_receipts, supplier_payments, payroll, tax, debt_service, capex, intercompany, other.",
-        "example": [["UK Operating", "2026-11-03", 42000, "customer_receipts", "Receipts", "no"],
-                    ["UK Operating", "2026-12-24", -180000, "payroll", "December payroll", "yes"]],
+        "help": "Money in and out of each bank account (from your bank statement), plus big payments you already know are coming.",
+        "example": [["Germany Office", "2026-11-03", 42000, "customer_receipts", "Customer payments", "no"],
+                    ["Germany Office", "2026-11-04", -18500, "supplier_payments", "Supplier invoices", "no"],
+                    ["Germany Office", "2026-12-24", -95000, "payroll", "December payroll", "yes"]],
     },
 }
 
 CATEGORIES = {"receivable", "payable", "forecast_receipt", "forecast_payment", "other"}
+
+# fx_items "type" -> (table, category or None, sign)
+FX_TYPES = {
+    "receivable": ("exposure", "receivable", 1),
+    "payable": ("exposure", "payable", -1),
+    "expected_receipt": ("exposure", "forecast_receipt", 1),
+    "expected_payment": ("exposure", "forecast_payment", -1),
+    "hedge_sell": ("hedge", None, -1),
+    "hedge_buy": ("hedge", None, 1),
+}
+
+# The four files the app asks for, explained in plain words (order = recommended upload order)
+GUIDED_FILES = [
+    {"kind": "bank_accounts", "step": 1, "feeds": "Cash outlook",
+     "where": "Online banking or your treasury spreadsheet",
+     "columns": {"name": "A short name for the account, used again in the cash-flows file",
+                 "currency": "Three-letter code, e.g. USD, EUR, GBP, MXN",
+                 "opening_balance": "The balance on the start date",
+                 "opening_date": "The start date, YYYY-MM-DD",
+                 "bank": "Optional: bank name",
+                 "min_balance": "Optional: the lowest balance you want to keep; NEXORA warns before it is crossed"}},
+    {"kind": "cash_flows", "step": 2, "feeds": "Cash outlook",
+     "where": "Bank statement export (CSV) for each account",
+     "columns": {"account": "Must match a name in the bank-accounts file",
+                 "date": "YYYY-MM-DD",
+                 "amount": "Positive = money in, negative = money out",
+                 "category": "Optional: customer_receipts, supplier_payments, payroll, tax or other",
+                 "description": "Optional: free text",
+                 "is_scheduled": "yes for a known future payment (payroll, tax, a contract); no for past movements"}},
+    {"kind": "payments", "step": 3, "feeds": "Payment checks",
+     "where": "Your accounting system's payment or supplier-ledger report",
+     "columns": {"supplier": "Supplier name",
+                 "payment_date": "YYYY-MM-DD",
+                 "amount": "Amount paid, in the payment currency",
+                 "currency": "Three-letter code",
+                 "invoice_number": "Optional but important: used to find duplicate payments",
+                 "invoice_date": "Optional",
+                 "paid_to_account": "Optional but important: the bank account the money actually went to",
+                 "supplier_bank_account": "Optional: the approved account on your supplier record; a mismatch is flagged",
+                 "supplier_country": "Optional",
+                 "description": "Optional: free text"}},
+    {"kind": "fx_items", "step": 4, "feeds": "Currency risk",
+     "where": "Customer invoices and supplier bills in foreign currencies, sales plans, bank hedge confirmations",
+     "columns": {"currency": "The foreign currency, e.g. EUR",
+                 "amount": "Always positive; the type says the direction",
+                 "type": "receivable or payable (invoices), expected_receipt or expected_payment (plans), "
+                         "hedge_sell or hedge_buy (forward contracts with your bank)",
+                 "due_date": "Optional: when the money moves",
+                 "description": "Optional: free text"}},
+]
 
 
 class ImportError_(ValueError):
@@ -142,6 +203,28 @@ def import_csv(db: Session, kind: str, content: bytes, valid_ccys: set[str], rep
                                  category=cat, due_date=_date(r.get("due_date"), problems, i, "due_date"),
                                  description=_s(r.get("description")), source="user"))
         model = Exposure
+    elif kind == "fx_items":
+        items = []
+        for i, r in enumerate(rows, start=2):
+            typ = _s(r.get("type")).lower()
+            if typ not in FX_TYPES:
+                problems.append(f"Row {i}: type '{typ}' must be one of {', '.join(FX_TYPES)}")
+            amt = _num(r["amount"], problems, i, "amount")
+            items.append((typ, _ccy(r["currency"], problems, i, valid_ccys), abs(amt) if amt is not None else None,
+                          _date(r.get("due_date"), problems, i, "due_date"), _s(r.get("description"))))
+        if problems:
+            raise ImportError_(problems)
+        if replace:
+            db.query(Exposure).filter(Exposure.source == "user").delete()
+            db.query(Hedge).filter(Hedge.source == "user").delete()
+        for typ, ccy, amt, due, desc in items:
+            table, cat, sign = FX_TYPES[typ]
+            if table == "exposure":
+                db.add(Exposure(currency=ccy, amount=sign * amt, category=cat, due_date=due, description=desc, source="user"))
+            else:
+                db.add(Hedge(currency=ccy, amount=sign * amt, maturity=due, counterparty=desc, source="user"))
+        db.commit()
+        return {"imported": len(items)}
     elif kind == "hedges":
         for i, r in enumerate(rows, start=2):
             objs.append(Hedge(currency=_ccy(r["currency"], problems, i, valid_ccys), amount=_num(r["amount"], problems, i, "amount"),
@@ -166,6 +249,7 @@ def import_csv(db: Session, kind: str, content: bytes, valid_ccys: set[str], rep
             if not name:
                 problems.append(f"Row {i}: 'supplier' is required")
             pending.append(dict(name=name, invoice_number=_s(r.get("invoice_number")),
+                                master=_s(r.get("supplier_bank_account")), country=_s(r.get("supplier_country")),
                                 invoice_date=_date(r.get("invoice_date"), problems, i, "invoice_date"),
                                 payment_date=_date(r.get("payment_date"), problems, i, "payment_date", required=True),
                                 amount=_num(r["amount"], problems, i, "amount"),
@@ -179,7 +263,8 @@ def import_csv(db: Session, kind: str, content: bytes, valid_ccys: set[str], rep
             key = p["name"].lower()
             sup = existing.get(key) or new_sups.get(key)
             if sup is None:
-                sup = Supplier(name=p["name"], bank_account=p["paid_to_account"], source="user")
+                sup = Supplier(name=p["name"], bank_account=p["master"] or p["paid_to_account"],
+                               country=p["country"], source="user")
                 db.add(sup)
                 db.flush()
                 new_sups[key] = sup
@@ -226,3 +311,34 @@ def export_payments_review(records: list[dict]) -> str:
         return ",".join(cols) + "\n"
     df["reasons"] = df["reasons"].map(lambda r: " | ".join(r))
     return df[cols].to_csv(index=False)
+
+
+def sample_csv(db: Session, kind: str) -> str:
+    """The demo company's records in exactly the upload format, so users can open a real example."""
+    cols = TEMPLATES[kind]["required"] + TEMPLATES[kind]["optional"]
+    rows: list[list] = []
+    if kind == "bank_accounts":
+        for a in db.query(BankAccount).filter(BankAccount.source == "demo"):
+            rows.append([a.name, a.currency, a.opening_balance, a.opening_date.isoformat(), a.bank, a.min_balance])
+    elif kind == "cash_flows":
+        q = db.query(CashFlow, BankAccount).join(BankAccount).filter(CashFlow.source == "demo").order_by(CashFlow.date)
+        for f, a in q:
+            rows.append([a.name, f.date.isoformat(), round(f.amount, 2), f.category, f.description,
+                         "yes" if f.is_scheduled else "no"])
+    elif kind == "payments":
+        q = db.query(Payment, Supplier).join(Supplier).filter(Payment.source == "demo").order_by(Payment.payment_date)
+        for p, s in q:
+            rows.append([s.name, p.payment_date.isoformat(), round(p.amount, 2), p.currency, p.invoice_number,
+                         p.invoice_date.isoformat() if p.invoice_date else "", p.paid_to_account, s.bank_account,
+                         s.country, p.description])
+    elif kind == "fx_items":
+        names = {v[1]: k for k, v in FX_TYPES.items() if v[0] == "exposure"}
+        for e in db.query(Exposure).filter(Exposure.source == "demo"):
+            rows.append([e.currency, abs(e.amount), names.get(e.category, "receivable"),
+                         e.due_date.isoformat() if e.due_date else "", e.description])
+        for h in db.query(Hedge).filter(Hedge.source == "demo"):
+            rows.append([h.currency, abs(h.amount), "hedge_sell" if h.amount < 0 else "hedge_buy",
+                         h.maturity.isoformat() if h.maturity else "", h.counterparty])
+    else:
+        raise KeyError(kind)
+    return pd.DataFrame(rows, columns=cols).to_csv(index=False)
