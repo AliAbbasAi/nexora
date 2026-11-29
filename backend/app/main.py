@@ -1,4 +1,4 @@
-"""NEXORA application entry point.
+"""Jules Intel application entry point.
 
 Run with:  python -m uvicorn backend.app.main:app   (see run.bat / README.md)
 Serves the API under /api and the web app from /frontend.
@@ -22,7 +22,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("nexora")
 FRONTEND = ROOT / "frontend"
 
-app = FastAPI(title="NEXORA API", version="1.0.0",
+app = FastAPI(title="Jules Intel API", version="1.0.0",
               description="Global financial intelligence & risk management - FX, payments and liquidity.")
 for r in (auth.router, overview.router, fx.router, payments.router, liquidity.router, data.router):
     app.include_router(r)
@@ -33,13 +33,15 @@ async def market_error(_: Request, exc: md.MarketDataError):
     return JSONResponse(status_code=503, content={"detail": str(exc)})
 
 
-def _refresh_in_background() -> None:
+def _refresh_in_background(secondary_budget: float = 900.0) -> None:
     db = SessionLocal()
     try:
         res = md.refresh_rates(db)
         log.info("ECB rates up to date: %s", res)
+        if secondary_budget:
+            log.info("Rupee rates: %s", md.refresh_secondary(db, time_budget=secondary_budget))
     except Exception as exc:
-        log.warning("Could not refresh ECB rates (using cached data): %s", exc)
+        log.warning("Could not refresh rates (using cached data): %s", exc)
     finally:
         db.close()
 
@@ -53,7 +55,7 @@ def startup() -> None:
     finally:
         db.close()
     if empty:
-        _refresh_in_background()  # first run: need rates before anything works
+        _refresh_in_background(secondary_budget=0 if ON_VERCEL else 900)  # first run: ECB rates before anything works
     elif not ON_VERCEL:
         # Locally: top up rates in the background on every start.
         # On Vercel the app is frozen between requests, so the daily cron job does this instead.
@@ -67,7 +69,9 @@ def cron_refresh_rates(request: Request):
         return JSONResponse({"detail": "Unauthorized"}, status_code=401)
     db = SessionLocal()
     try:
-        return md.refresh_rates(db)
+        res = md.refresh_rates(db)
+        res["secondary"] = md.refresh_secondary(db, time_budget=35)
+        return res
     except md.MarketDataError as exc:
         return JSONResponse({"detail": str(exc)}, status_code=503)
     finally:

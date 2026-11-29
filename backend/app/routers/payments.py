@@ -106,4 +106,4 @@ def export(level: str = "flagged", db: Session = Depends(get_db)):
         df = df[df["risk_level"] != "low"] if level == "flagged" else df[df["risk_level"] == level]
     csv = data_io.export_payments_review(pe.payment_records(df.sort_values("risk_score", ascending=False)) if not df.empty else [])
     return PlainTextResponse(csv, media_type="text/csv",
-                             headers={"Content-Disposition": f"attachment; filename=nexora_payment_review_{level}.csv"})
+                             headers={"Content-Disposition": f"attachment; filename=julesintel_payment_review_{level}.csv"})

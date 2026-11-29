@@ -40,6 +40,12 @@ def refresh(db: Session = Depends(get_db)):
         raise HTTPException(503, str(exc))
 
 
+@router.post("/rates/refresh-secondary")
+def refresh_secondary(db: Session = Depends(get_db)):
+    """Download a chunk of missing rupee history (call repeatedly until remaining is 0)."""
+    return md.refresh_secondary(db, time_budget=35)
+
+
 @router.put("/settings")
 def put_settings(body: dict, db: Session = Depends(get_db)):
     if "base_currency" in body and str(body["base_currency"]).upper() not in md.available_currencies(db):
@@ -52,6 +58,8 @@ def put_settings(body: dict, db: Session = Depends(get_db)):
 
 @router.post("/demo/load")
 def load_demo(db: Session = Depends(get_db)):
+    if "PKR" not in md.available_currencies(db):
+        raise HTTPException(409, "The demo company reports in Pakistani rupees: download the rupee rates first.")
     return demo_data.load_demo(db)
 
 
@@ -107,7 +115,7 @@ def sample(kind: str, db: Session = Depends(get_db)):
     if not data_status(db)["has_demo"]:
         raise HTTPException(409, "Load the demo company first; the sample files are its data.")
     return PlainTextResponse(data_io.sample_csv(db, kind), media_type="text/csv",
-                             headers={"Content-Disposition": f"attachment; filename=nexora_sample_{kind}.csv"})
+                             headers={"Content-Disposition": f"attachment; filename=julesintel_sample_{kind}.csv"})
 
 
 @router.get("/templates/{kind}.csv", response_class=PlainTextResponse)
@@ -115,7 +123,7 @@ def template(kind: str):
     if kind not in data_io.TEMPLATES:
         raise HTTPException(404, "Unknown template")
     return PlainTextResponse(data_io.template_csv(kind), media_type="text/csv",
-                             headers={"Content-Disposition": f"attachment; filename=nexora_template_{kind}.csv"})
+                             headers={"Content-Disposition": f"attachment; filename=julesintel_template_{kind}.csv"})
 
 
 @router.post("/import/{kind}")

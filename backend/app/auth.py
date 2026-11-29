@@ -1,7 +1,7 @@
 """Optional password protection for hosted deployments.
 
 Login is OFF unless the environment variable NEXORA_ACCESS_PASSWORD is set, so running
-NEXORA on your own computer works exactly as before. When it is set (e.g. on Vercel):
+Jules Intel on your own computer works exactly as before. When it is set (e.g. on Vercel):
 
 * every page and API call requires a signed session cookie, obtained at /login
 * the cookie is HttpOnly, SameSite=Lax, Secure on HTTPS and expires after 12 hours
@@ -81,14 +81,14 @@ def _is_https(request: Request) -> bool:
 def _page(error: str = "") -> HTMLResponse:
     err = f'<div class="callout bad" style="margin-bottom:16px">{html.escape(error)}</div>' if error else ""
     return HTMLResponse(f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · NEXORA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · Jules Intel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/css/app.css"></head>
 <body><main style="min-height:100vh;display:grid;place-items:center;padding:24px">
 <form method="post" action="/login" class="card" style="width:min(360px,100%)"><div class="card-body" style="padding:24px">
-<div class="brand" style="padding:0 0 24px"><div class="brand-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19V5l12 14V5"/></svg></div>
-<div><div class="brand-name">NEXORA</div><div class="brand-sub">Financial Intelligence</div></div></div>
+<div class="brand" style="padding:0 0 24px"><div class="brand-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4v10.5a4.5 4.5 0 0 1-9 0"/></svg></div>
+<div><div class="brand-name">Jules Intel</div><div class="brand-sub">Financial Intelligence</div></div></div>
 {err}<label class="field">Access password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
 <button class="btn primary" type="submit" style="width:100%;justify-content:center;margin-top:16px">Sign in</button>
 </div></form></main></body></html>""", status_code=401 if error else 200)

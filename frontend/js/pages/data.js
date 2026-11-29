@@ -1,6 +1,6 @@
-import { api, esc, fmtDate, toast, confirmDialog, download } from '../ui.js';
+import { api, esc, fmtDate, toast, confirmDialog, download, loadDemoCompany } from '../ui.js';
 
-// "Your data": the four files NEXORA needs, explained with real example rows.
+// "Your data": the four files Jules Intel needs, explained with real example rows.
 export async function renderData(view, _rest, ctx) {
   const [st, g] = await Promise.all([ctx.refreshStatus(), api('/api/data-guide')]);
   const r = st.rates;
@@ -30,7 +30,7 @@ export async function renderData(view, _rest, ctx) {
   };
 
   view.innerHTML = `<div class="page-head"><div><h1>Your data</h1>
-    <p>NEXORA needs four simple spreadsheet files saved as CSV. Each one switches on part of the app; upload them in the order shown</p></div></div>
+    <p>Jules Intel needs four simple spreadsheet files saved as CSV. Each one switches on part of the app; upload them in the order shown</p></div></div>
 
     <div class="card"><div class="card-body">
       ${g.has_demo ? `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="badge demo">Demo</span><h2>${esc(g.company.name)} is loaded</h2></div>
@@ -38,7 +38,7 @@ export async function renderData(view, _rest, ctx) {
         <div class="explain"><b>Learning tip:</b> download the demo company's file under each step below and open it in Excel. That is exactly the format to use for your own data. When you are ready, remove the demo and upload your files.</div>
         <div class="form-row"><button class="btn danger" id="clear-demo">Remove demo company</button><button class="btn ghost" id="load-demo">Reset demo</button></div>`
       : `<h2>Not ready with your own files?</h2>
-        <p class="secondary" style="margin:8px 0 12px">Load a small fictional company that has just expanded from the US into Germany, the UK and Mexico, with a supplier in China. Every record is labelled "Demo" and can be removed in one click.</p>
+        <p class="secondary" style="margin:8px 0 12px">Load a small fictional company: a home-textile exporter in Faisalabad, Pakistan, selling to the US, UK and Europe. Loading it sets your home currency to Pakistani rupees. Every record is labelled "Demo" and can be removed in one click.</p>
         <button class="btn primary" id="load-demo">Load the demo company</button>`}
     </div></div>
 
@@ -47,9 +47,10 @@ export async function renderData(view, _rest, ctx) {
     <div class="grid g-2 mt">
       <div class="card"><div class="card-head"><h2>Exchange rates</h2><span class="badge good">Real data, automatic</span></div><div class="card-body">
         <p class="secondary" style="margin-top:0">${esc(r.source)}. Latest: <b>${fmtDate(r.latest_date)}</b> · ${r.trading_days} days of history. Nothing to upload.</p>
+        ${Object.entries(r.secondary || {}).map(([c, x]) => `<p class="note" style="margin-top:0"><b>${c}:</b> ${esc(x.source)}. ${x.days ? `${x.days} days, ${fmtDate(x.first_date)} to ${fmtDate(x.latest_date)}` : 'Not downloaded yet'}${x.remaining ? ` · ${x.remaining} days still to download` : ''}</p>`).join('')}
         <button class="btn sm" id="refresh">Check for new rates</button></div></div>
       <div class="card"><div class="card-head"><h2>Privacy and rules</h2></div><div class="card-body note" style="font-size:13px">
-        <p style="margin-top:0">Your files are stored only in NEXORA's own database. The only outside connection is the download of public ECB exchange rates.</p>
+        <p style="margin-top:0">Your files are stored only in Jules Intel's own database. The only outside connection is the download of public ECB exchange rates.</p>
         <p>Dates are written YYYY-MM-DD. If any row is wrong, nothing is saved and you get a list of the exact problems, by row.</p>
         ${st.has_user ? '<button class="btn sm danger" id="clear-user">Delete all data I uploaded</button>' : ''}</div></div>
     </div>`;
@@ -61,8 +62,9 @@ export async function renderData(view, _rest, ctx) {
     catch (err) { toast(err.message, 'error'); e.target.disabled = false; }
   };
   view.querySelector('#load-demo').onclick = async (e) => {
-    e.target.disabled = true; e.target.textContent = 'Loading…';
-    await api('/api/demo/load', { method: 'POST' }); await after('Demo company loaded');
+    e.target.disabled = true;
+    try { await loadDemoCompany(e.target); } catch (err) { toast(err.message, 'error'); e.target.disabled = false; return; }
+    await after('Demo company loaded');
   };
   const cd = view.querySelector('#clear-demo');
   if (cd) cd.onclick = async () => {

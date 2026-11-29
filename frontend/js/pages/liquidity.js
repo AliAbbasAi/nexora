@@ -214,7 +214,7 @@ async function scheduled(el) {
       <label class="field">Amount (account currency)<input name="amount" type="number" step="any" min="0"></label>
       <label class="field">Category<select name="category">${['payroll', 'tax', 'debt_service', 'capex', 'intercompany', 'customer_receipts', 'supplier_payments', 'dividend', 'other'].map((c) => `<option>${c}</option>`).join('')}</select></label>
       <label class="field">Description<input name="description"></label></div>
-      <p class="note">Tip: once a category has scheduled items for an account, NEXORA stops projecting that category statistically for that account, to avoid double counting.</p>`,
+      <p class="note">Tip: once a category has scheduled items for an account, Jules Intel stops projecting that category statistically for that account, to avoid double counting.</p>`,
     actions: [{ label: 'Cancel' }, { label: 'Add', kind: 'primary', onClick: async (m) => {
       const v = Object.fromEntries([...m.querySelectorAll('[name]')].map((i) => [i.name, i.value]));
       if (!v.date || !parseFloat(v.amount)) throw new Error('Date and amount are required');

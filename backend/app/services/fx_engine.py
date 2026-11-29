@@ -362,7 +362,7 @@ def hedge_simulation(db: Session, base: str, include_cash: bool, lookback: int, 
     cross-currency correlations are preserved).
 
     carry[c] = annual cost (+) or benefit (-) of hedging c, as a fraction (e.g. 0.02 = 2%).
-    It defaults to 0 because forward points depend on interest rates that NEXORA does not
+    It defaults to 0 because forward points depend on interest rates that Jules Intel does not
     download; users should enter their bank's forward points as an annual %.
     """
     pos, table = _positions(db, base, include_cash)

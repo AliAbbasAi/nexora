@@ -1,4 +1,4 @@
-# NEXORA production dependencies (installed by run.bat locally and by Vercel when deployed).
+# Jules Intel production dependencies (installed by run.bat locally and by Vercel when deployed).
 # Keep in sync with [project].dependencies in pyproject.toml - tests/test_deploy.py checks this.
 fastapi==0.165.0
 httpx==0.28.1
@@ -9,5 +9,5 @@ RapidFuzz==3.14.6
 scikit-learn==1.9.1
 SQLAlchemy==2.1.9
 uvicorn==0.54.0
-# Postgres driver: only needed on the Linux servers that host NEXORA (local use runs on SQLite)
+# Postgres driver: only needed on the Linux servers that host Jules Intel (local use runs on SQLite)
 psycopg[binary]==3.3.9 ; sys_platform == "linux"

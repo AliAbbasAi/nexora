@@ -60,7 +60,7 @@ def exposures(db: Session = Depends(get_db)):
 def _check_ccy(db: Session, c: str) -> str:
     c = c.upper()
     if c not in md.available_currencies(db):
-        raise HTTPException(400, f"{c} has no ECB reference rate, so NEXORA cannot value it.")
+        raise HTTPException(400, f"{c} has no ECB reference rate, so Jules Intel cannot value it.")
     return c
 
 

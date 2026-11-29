@@ -207,6 +207,21 @@ document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('tr.clickable')) { e.preventDefault(); e.target.click(); }
 });
 
+// Loads the demo company, first downloading any missing rupee (PKR) history in chunks
+export async function loadDemoCompany(button) {
+  const label = button ? button.textContent : '';
+  for (let i = 0; i < 12; i += 1) {
+    const r = await api('/api/rates/refresh-secondary', { method: 'POST' });
+    const left = r.PKR ? r.PKR.remaining : 0;
+    if (!left) break;
+    if (button) button.textContent = `Downloading rupee rates… ${left} days left`;
+  }
+  if (button) button.textContent = 'Loading the demo company…';
+  const res = await api('/api/demo/load', { method: 'POST' });
+  if (button) button.textContent = label;
+  return res;
+}
+
 export function download(url) {
   const a = document.createElement('a');
   a.href = url;

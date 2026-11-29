@@ -49,7 +49,7 @@ async function route() {
   const [page, ...rest] = hash.split('/');
   const r = ROUTES[page] || ROUTES.overview;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === (ROUTES[page] ? page : 'overview')));
-  document.getElementById('crumbs').innerHTML = `NEXORA / <b>${esc(r.title)}</b>`;
+  document.getElementById('crumbs').innerHTML = `Jules Intel / <b>${esc(r.title)}</b>`;
   // Each navigation renders into a fresh container. If the user navigates again before a slow
   // page finishes, the old page keeps writing into a detached element and never overwrites the new one.
   const view = document.getElementById('view');

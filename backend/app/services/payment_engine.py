@@ -180,11 +180,11 @@ def score_payments(db: Session, base: str, threshold: float) -> tuple[pd.DataFra
         if pd.notna(r["bank_changed_on"]):
             d = (r["payment_date"] - r["bank_changed_on"]).days
             if 0 <= d <= 30:
-                rs.append((25, f"Supplier bank details were changed {d} days before this payment"))
+                rs.append((25, f"Supplier bank details were changed {d} day{'' if d == 1 else 's'} before this payment"))
         if pd.notna(r["onboarded_on"]):
             d = (r["payment_date"] - r["onboarded_on"]).days
             if 0 <= d <= 30:
-                rs.append((10, f"New supplier (set up {d} days before payment)"))
+                rs.append((10, f"New supplier (set up {d} day{'' if d == 1 else 's'} before payment)"))
         if r["supplier_payment_count"] >= 6:
             z = r["robust_z"]
             if z > 6:

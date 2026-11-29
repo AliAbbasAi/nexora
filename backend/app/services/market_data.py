@@ -71,6 +71,87 @@ def refresh_rates(db: Session, years: int = HISTORY_YEARS) -> dict:
     return {"added_days": added, "latest": str(db.query(func.max(FxRate.date)).scalar())}
 
 
+# --------------------------------------------------------------------------- second source (PKR)
+# The ECB does not publish a Pakistani rupee rate. For PKR only, Jules Intel uses the open-source
+# "exchange-api" project by Fawaz Ahmed: free, no key, one file of daily rates per date, served from
+# the jsDelivr CDN with a Cloudflare Pages mirror. It is community-maintained, so the app always
+# labels these rates with their source. Rates are stored per EUR on the ECB's own dates, so every
+# calculation combines them with the ECB rates on the same days.
+SECONDARY_START = date(2024, 3, 4)  # first date the project publishes
+SECONDARY = {"PKR": "Pakistani rupee rates from the open-source exchange-api project "
+                    "(community-maintained daily data, github.com/fawazahmed0/exchange-api)"}
+_SECONDARY_URLS = ("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{d}/v1/currencies/eur.min.json",
+                   "https://{d}.currency-api.pages.dev/v1/currencies/eur.min.json")
+
+
+def _secondary_missing(db: Session, ccy: str) -> list[date]:
+    import json
+    have = {d for (d,) in db.query(FxRate.date).filter(FxRate.currency == ccy)}
+    skipped_row = db.get(Setting, f"secondary_skipped_{ccy}")
+    skipped = {date.fromisoformat(x) for x in json.loads(skipped_row.value)} if skipped_row else set()
+    ecb_days = {d for (d,) in db.query(FxRate.date).filter(FxRate.currency == "USD", FxRate.date >= SECONDARY_START)}
+    return sorted(ecb_days - have - skipped, reverse=True)  # newest first: recent risk numbers work soonest
+
+
+def refresh_secondary(db: Session, time_budget: float = 40.0) -> dict:
+    """Fill missing PKR rates for ECB dates, newest first, until done or the time budget runs out."""
+    import asyncio
+    import json
+    import time
+    out = {}
+    for ccy in SECONDARY:
+        missing = _secondary_missing(db, ccy)
+        deadline = time.monotonic() + time_budget
+        found: dict[date, float] = {}
+        gone: list[date] = []
+
+        async def fetch_all():
+            sem = asyncio.Semaphore(16)
+            async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+                async def one(d: date):
+                    if time.monotonic() > deadline:
+                        return
+                    async with sem:
+                        for url in _SECONDARY_URLS:
+                            try:
+                                r = await client.get(url.format(d=d.isoformat()))
+                                if r.status_code == 200:
+                                    v = r.json().get("eur", {}).get(ccy.lower())
+                                    if v:
+                                        found[d] = float(v)
+                                    return
+                            except Exception:
+                                continue
+                        if d < date.today() - timedelta(days=5):
+                            gone.append(d)  # never published for that day: stop asking
+                await asyncio.gather(*(one(d) for d in missing))
+
+        if missing:
+            # Run in its own thread so this works whether or not an event loop is already running
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=1) as ex:
+                ex.submit(asyncio.run, fetch_all()).result()
+        if found:
+            db.execute(insert(FxRate), [{"date": d, "currency": ccy, "rate_per_eur": v} for d, v in found.items()])
+        if gone:
+            key = f"secondary_skipped_{ccy}"
+            row = db.get(Setting, key)
+            prev = json.loads(row.value) if row else []
+            _set(db, key, sorted(set(prev) | {d.isoformat() for d in gone}))
+        db.commit()
+        out[ccy] = {"added_days": len(found), "remaining": max(0, len(missing) - len(found) - len(gone))}
+    return out
+
+
+def secondary_status(db: Session) -> dict:
+    out = {}
+    for ccy, label in SECONDARY.items():
+        q = db.query(func.min(FxRate.date), func.max(FxRate.date), func.count(FxRate.date)).filter(FxRate.currency == ccy).one()
+        out[ccy] = {"source": label, "first_date": str(q[0]) if q[0] else None, "latest_date": str(q[1]) if q[1] else None,
+                    "days": q[2], "remaining": len(_secondary_missing(db, ccy))}
+    return out
+
+
 def _set(db: Session, key: str, value: str) -> None:
     import json
     row = db.get(Setting, key)
@@ -92,6 +173,7 @@ def rate_status(db: Session) -> dict:
         "first_date": str(first) if first else None,
         "trading_days": days,
         "last_checked_utc": json.loads(checked.value) if checked else None,
+        "secondary": secondary_status(db),
     }
 
 

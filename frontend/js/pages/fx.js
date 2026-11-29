@@ -74,7 +74,7 @@ async function exposure(el) {
       <label class="field">Amount (in that currency)<input name="amount" type="number" step="any" required placeholder="e.g. 250000"></label>
       <label class="field">Due date<input name="due_date" type="date"></label>
       <label class="field" style="grid-column:1/-1">Description<input name="description" maxlength="255"></label></div>
-      <p class="note">Always enter a positive amount; the type tells NEXORA whether you receive or pay it</p>`,
+      <p class="note">Always enter a positive amount; the type tells Jules Intel whether you receive or pay it</p>`,
     actions: [{ label: 'Cancel' }, { label: 'Add item', kind: 'primary', onClick: async (m) => {
       const v = Object.fromEntries([...m.querySelectorAll('[name]')].map((i) => [i.name, i.value]));
       const amt = parseFloat(v.amount);
@@ -121,7 +121,7 @@ async function risk(el) {
   const up = sc.find((x) => x.id === 'base_up_10'), down = sc.find((x) => x.id === 'base_down_10'), month = sc.find((x) => x.id === 'hist_worst_20');
   const signed = (x) => `${x >= 0 ? '+' : ''}${money(x)}`;
   el.innerHTML = `
-    <div class="explain"><b>How NEXORA works this out:</b> it takes what you hold and owe today and replays the last ${r.lookback_days} real trading days of ECB exchange-rate moves on it. No guesses, only moves that actually happened.</div>
+    <div class="explain"><b>How Jules Intel works this out:</b> it takes what you hold and owe today and replays the last ${r.lookback_days} real trading days of ECB exchange-rate moves on it. No guesses, only moves that actually happened.</div>
     <div class="grid g-3">
       <div class="card kpi"><div class="label">On a bad day</div><div class="value num">${money(v.hist_95_1d, '')}<small>${base}</small></div>
         <div class="foot">Losses at least this big happened on 1 trading day in 20</div></div>
@@ -230,7 +230,7 @@ async function hedging(el) {
   const rows = ex.rows.filter((r) => Math.abs(r.net_base) > 0);
   if (!rows.length) { el.innerHTML = empty('No foreign-currency exposure to hedge.', '<a class="btn" href="#/fx/exposure">Add exposure</a>'); return; }
   el.innerHTML = `
-    <div class="explain"><b>How to use this:</b> move a slider to hedge part of a currency (on top of hedges already booked), then press <b>Simulate</b>. NEXORA runs 5,000 possible futures built from real past rate moves and shows how much the worst outcomes shrink.</div>
+    <div class="explain"><b>How to use this:</b> move a slider to hedge part of a currency (on top of hedges already booked), then press <b>Simulate</b>. Jules Intel runs 5,000 possible futures built from real past rate moves and shows how much the worst outcomes shrink.</div>
     <div class="grid g-1-2">
       <div class="card"><div class="card-head"><h2>Your hedge plan</h2></div>
         <div class="card-body">

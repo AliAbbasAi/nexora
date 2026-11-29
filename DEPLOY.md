@@ -1,6 +1,6 @@
-# Deploying NEXORA to Vercel
+# Deploying Jules Intel to Vercel
 
-NEXORA runs on Vercel as one Python (FastAPI) function. The project already contains everything
+Jules Intel runs on Vercel as one Python (FastAPI) function. The project already contains everything
 Vercel needs, so there is nothing to change in the code. The steps below are all done in the
 Vercel and database dashboards in your browser.
 
@@ -13,13 +13,13 @@ Vercel and database dashboards in your browser.
 |---|---|
 | `pyproject.toml` | Tells Vercel where the app starts (`backend.app.main:app`) and which Python libraries to install |
 | `requirements.txt` | The same library list, used by `run.bat` on your own computer |
-| `.python-version` | Python 3.12 (the version NEXORA is tested on) |
+| `.python-version` | Python 3.12 (the version Jules Intel is tested on) |
 | `vercel.json` | 60-second request limit, files to leave out of the upload, and the daily exchange-rate job |
 | `.env.example` | The names of the settings below, with no values |
 
 ## Step 1 – Create a Postgres database (free)
 
-Vercel does not keep files between requests, so NEXORA's local database file cannot be used
+Vercel does not keep files between requests, so Jules Intel's local database file cannot be used
 there. A hosted Postgres database replaces it.
 
 1. In Vercel, open your project, go to **Storage**, then **Create Database**, and choose a Postgres
@@ -34,8 +34,8 @@ tick **Sensitive**.
 
 | Name | Value | Required? |
 |---|---|---|
-| `NEXORA_DATABASE_URL` | Usually not needed: NEXORA automatically uses the `DATABASE_URL` or `POSTGRES_URL` variable that the database integration from step 1 creates. Set this only to point at a different database. | A database is required. Without one the app refuses to start, so it never silently loses data. |
-| `NEXORA_ACCESS_PASSWORD` | A long passphrase of your choice. Anyone who has it can use NEXORA. | Strongly recommended. Without it the site is public. |
+| `NEXORA_DATABASE_URL` | Usually not needed: Jules Intel automatically uses the `DATABASE_URL` or `POSTGRES_URL` variable that the database integration from step 1 creates. Set this only to point at a different database. | A database is required. Without one the app refuses to start, so it never silently loses data. |
+| `NEXORA_ACCESS_PASSWORD` | A long passphrase of your choice. Anyone who has it can use Jules Intel. | Strongly recommended. Without it the site is public. |
 | `CRON_SECRET` | A random string of at least 16 characters (letters and digits) | Yes, for the daily exchange-rate refresh |
 | `NEXORA_SECRET_KEY` | A random string of at least 32 characters | Optional. Signs sign-in sessions. If it is not set, the password is used. |
 
@@ -52,7 +52,7 @@ paste these values into chat, email, GitHub or a document.
 
 ## Step 4 – Check it
 
-1. Open the site address. You should see the NEXORA sign-in page. Enter your `NEXORA_ACCESS_PASSWORD`.
+1. Open the site address. You should see the Jules Intel sign-in page. Enter your `NEXORA_ACCESS_PASSWORD`.
 2. The database starts empty. Go to **Data Sources** and either load the demo data or import your
    CSV files.
 3. Exchange rates refresh automatically every weekday at about 17:00 UTC. On the free plan the

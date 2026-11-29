@@ -16,7 +16,7 @@ os.environ["NEXORA_DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 from backend.app import db as dbmod  # noqa: E402
 from backend.app.services import market_data as md  # noqa: E402
 
-TEST_CCYS = {"USD": 1.08, "GBP": 0.85, "JPY": 160.0, "CNY": 7.8, "MXN": 19.0, "INR": 90.0,
+TEST_CCYS = {"PKR": 300.0, "USD": 1.08, "GBP": 0.85, "JPY": 160.0, "CNY": 7.8, "MXN": 19.0, "INR": 90.0,
              "BRL": 6.0, "CAD": 1.5, "AUD": 1.65, "CHF": 0.95}
 
 
@@ -36,6 +36,7 @@ def _seed_rates(session):
 @pytest.fixture(scope="session")
 def client():
     md.refresh_rates = lambda db, years=3: {"added_days": 0, "latest": None}  # offline
+    md.refresh_secondary = lambda db, time_budget=0: {"PKR": {"added_days": 0, "remaining": 0}}
     dbmod.init_db()
     s = dbmod.SessionLocal()
     if s.query(dbmod.FxRate).count() == 0:

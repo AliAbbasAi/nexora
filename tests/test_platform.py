@@ -80,13 +80,14 @@ def test_exposure_crud_and_validation(client):
 def test_all_planted_payment_issues_are_detected(client, demo):
     dups = client.get("/api/payments/duplicates").json()["pairs"]
     sups = {s for p in dups for s in p["suppliers"]}
-    assert "Rhein Logistik" in sups, "planted duplicate invoice not detected"
+    assert "Lahore Packaging Works" in sups, "planted duplicate invoice not detected"
     items = client.get("/api/payments/list?level=flagged&status=all&limit=1000").json()["items"]
     flagged = {p["supplier"] for p in items}
-    for name in ["Pacific Freight Lines", "Cedar Packaging", "Bayside IT Services", "Apex Advisory Partners"]:
+    for name in ["Karachi Port Forwarders", "Faisalabad Dyeing Services", "Sialkot Trims and Labels", "Crescent Trade Advisors"]:
         assert name in flagged, f"{name} not flagged"
     # false-positive control: suppliers with nothing planted stay (almost) clean
-    planted = {"Pacific Freight Lines", "Cedar Packaging", "Bayside IT Services", "Apex Advisory Partners", "Rhein Logistik"}
+    planted = {"Karachi Port Forwarders", "Faisalabad Dyeing Services", "Sialkot Trims and Labels", "Crescent Trade Advisors",
+               "Lahore Packaging Works"}
     s = client.get("/api/payments/summary").json()
     others = [p for p in items if p["supplier"] not in planted]
     assert len(others) / s["payments"] <= 0.03, [(p["supplier"], p["reasons"]) for p in others]
@@ -112,7 +113,7 @@ def test_liquidity_positions_and_forecast(client, demo):
     f = client.get("/api/liquidity/forecast").json()
     b = f["baseline"]
     assert len(b["total"]) == 91 and all(lo <= t <= hi for lo, t, hi in zip(b["lo80"], b["total"], b["hi80"]))
-    assert any(x["account"] == "Mexico Factory" for x in b["account_breaches"])  # planted
+    assert any(x["account"] == "PKR Operating Account" for x in b["account_breaches"])  # planted
     assert f["backtest"] and f["backtest"]["mae_model"] >= 0
 
 

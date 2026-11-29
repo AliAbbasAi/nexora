@@ -1,6 +1,6 @@
-import { api, esc, money, toast, fmtDate } from '../ui.js';
+import { api, esc, money, toast, fmtDate, loadDemoCompany } from '../ui.js';
 
-// Command Center: what NEXORA does, where you stand, what needs attention.
+// Command Center: what Jules Intel does, where you stand, what needs attention.
 export async function renderOverview(view, _rest, ctx) {
   const o = await api('/api/overview');
   const st = o.status;
@@ -20,12 +20,12 @@ export async function renderOverview(view, _rest, ctx) {
 
   view.innerHTML = `
     <div class="page-head"><div><h1>Command Center</h1>
-      <p>NEXORA helps a company that has expanded into other countries keep three things under control: currency risk, supplier payments and cash</p></div>
+      <p>Jules Intel helps a company that has expanded into other countries keep three things under control: currency risk, supplier payments and cash</p></div>
       ${anyData ? '<div class="actions"><button class="btn" id="refresh">Refresh</button></div>' : ''}</div>
 
     <ol class="how">
       <li><span class="how-n">1</span><div><b>Add your data</b><span>Four simple spreadsheet files, or the demo company</span></div></li>
-      <li><span class="how-n">2</span><div><b>NEXORA checks it</b><span>Against real ECB exchange rates, updated every weekday</span></div></li>
+      <li><span class="how-n">2</span><div><b>Jules Intel checks it</b><span>Against real ECB exchange rates, updated every weekday</span></div></li>
       <li><span class="how-n">3</span><div><b>You act on the alerts</b><span>Each one links to the evidence behind it</span></div></li>
     </ol>
 
@@ -78,8 +78,8 @@ export async function renderOverview(view, _rest, ctx) {
   if (r) r.onclick = () => renderOverview(view, _rest, ctx);
   const ld = view.querySelector('#load-demo');
   if (ld) ld.onclick = async () => {
-    ld.disabled = true; ld.textContent = 'Loading the demo company…';
-    await api('/api/demo/load', { method: 'POST' });
+    ld.disabled = true;
+    try { await loadDemoCompany(ld); } catch (err) { toast(err.message, 'error'); ld.disabled = false; return; }
     toast('Demo company loaded');
     window.dispatchEvent(new Event('nexora:data-changed'));
     await ctx.refreshStatus();

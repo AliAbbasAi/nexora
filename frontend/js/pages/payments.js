@@ -18,7 +18,7 @@ export async function renderPayments(view, rest, ctx) {
       ${kpi({ label: 'Possible duplicate payments', value: s.duplicate_pairs, foot: `${money(s.duplicate_value_base)} you may be able to ask back` })}
       ${kpi({ label: 'Payments checked', value: full(s.payments), foot: `${money(s.total_base)} from ${fmtDate(s.date_from)} to ${fmtDate(s.date_to)}` })}
     </div>
-    <details style="margin-bottom:16px"><summary>What NEXORA checks for</summary><div class="explain" style="margin-top:8px">
+    <details style="margin-bottom:16px"><summary>What Jules Intel checks for</summary><div class="explain" style="margin-top:8px">
       Money sent to a bank account that is not on the supplier record · a payment soon after a supplier changed bank details ·
       the same invoice paid twice · one bill split into several payments to stay under your ${money(s.threshold)} approval limit ·
       an amount far outside what that supplier is normally paid · brand-new suppliers, weekend payments and large round amounts ·

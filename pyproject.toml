@@ -1,5 +1,5 @@
 [project]
-name = "nexora"
+name = "jules-intel"
 version = "1.0.0"
 description = "Global financial intelligence and risk management: FX, payments and liquidity"
 requires-python = ">=3.12,<3.13"
