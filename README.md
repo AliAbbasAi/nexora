@@ -4,9 +4,9 @@ Jules Intel brings three treasury and finance-control tools into one web applica
 
 | Module | What it does |
 |---|---|
-| **FX Intelligence** | Currency exposure by currency, Value-at-Risk from real history, exchange-rate forecasts with honest back-tests, stress tests (hypothetical and real historical replays), and a Monte Carlo hedging simulator. |
-| **Payment Intelligence** | Scores every supplier payment 0–100 for fraud and error risk (control rules plus a machine-learning anomaly model), finds duplicate invoices, ranks supplier risk, and gives you a review workflow with notes and CSV export. |
-| **Global Liquidity Intelligence** | Multi-currency cash positions, cash history, a 13-week cash forecast with an accuracy check, minimum-balance alerts and scenario simulation. |
+| **Currency risk** | Currency exposure by currency, Value-at-Risk from real history, exchange-rate forecasts with honest back-tests, stress tests (hypothetical and real historical replays), and a Monte Carlo hedging simulator. |
+| **Payment checks** | Scores every supplier payment 0–100 for fraud and error risk (control rules plus a machine-learning anomaly model), finds duplicate invoices, ranks supplier risk, and gives you a review workflow with notes and CSV export. |
+| **Cash outlook** | Multi-currency cash positions, cash history, a 13-week cash forecast with an accuracy check, minimum-balance alerts and scenario simulation. |
 | **Command Center** | One screen that combines all three, with automated insights you can click through to the evidence. |
 
 ---
@@ -24,14 +24,14 @@ After that it works offline with the cached rates and checks for new ones each t
 
 ## 2. First steps
 
-1. On the Command Center, click **Load demo data** to explore with a fictional company, **or**
-2. Go to **Data Sources**, download the CSV templates, fill them from your ERP or bank exports, and upload them.
+1. On the Command Center, click **Try the demo company** to explore with Indus Loom Textiles (demo), a fictional Faisalabad textile exporter, **or**
+2. Go to **Your data**, download the CSV templates, fill them from your ERP or bank exports, and upload them.
 3. Set your reporting currency and approval threshold in **Settings**.
 
 ## 3. Where the data comes from (and what is never invented)
 
-* **Exchange rates are real.** They are the ECB euro reference rates, fetched free from the Frankfurter API, with no account or key. The date of the latest rate is always shown in the top bar.
-* **Demo data is synthetic and always labelled.** Every demo record carries a "Demo" tag, a yellow banner appears on every page while any demo data exists, and **Data Sources → Remove demo data** deletes all of it. Known problems are planted on purpose (duplicate invoices, a bank-detail change, split payments…) so you can confirm detection works. They are listed on the Data Sources page.
+* **Exchange rates are real.** They are the ECB euro reference rates, fetched free from the Frankfurter API, with no account or key. The Pakistani rupee, which the ECB does not publish, comes from the open-source exchange-api project (from March 2024) and is labelled as such. The date of the latest rate is always shown.
+* **Demo data is synthetic and always labelled.** Every demo record carries a "Demo" tag, a banner appears on every page while any demo data exists, and **Your data → Remove demo company** deletes all of it. Known problems are planted on purpose (duplicate invoices, a bank-detail change, split payments…) so you can confirm detection works. They are listed on the Command Center.
 * **Your data stays on your computer**, in `data/nexora.db`. The only internet connection Jules Intel makes is to download the public exchange rates.
 * **Forecasts are back-tested every time they run**, and the results are shown next to them, including when the model does *no better* than a naive "nothing changes" guess. For exchange rates that is the usual, honest result, and Jules Intel says so.
 

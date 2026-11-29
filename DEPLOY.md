@@ -53,7 +53,7 @@ paste these values into chat, email, GitHub or a document.
 ## Step 4 – Check it
 
 1. Open the site address. You should see the Jules Intel sign-in page. Enter your `NEXORA_ACCESS_PASSWORD`.
-2. The database starts empty. Go to **Data Sources** and either load the demo data or import your
+2. The database starts empty. Go to **Your data** and either load the demo company or import your
    CSV files.
 3. Exchange rates refresh automatically every weekday at about 17:00 UTC. On the free plan the
    exact time can vary within that hour. The job only runs on the production deployment.
