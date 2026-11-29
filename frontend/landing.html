@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jules Intel · Financial intelligence for companies that went abroad</title>
+  <meta name="description" content="Jules Intel watches currency risk, supplier payments and cash for companies that have grown across borders.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230C0C0C'/%3E%3Cpath d='M19 8v10a5 5 0 0 1-10 0' stroke='%23FB6600' stroke-width='3.2' fill='none' stroke-linecap='square'/%3E%3C/svg%3E">
+  <link rel="preload" href="/static/fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/fonts.css">
+  <link rel="stylesheet" href="/static/css/landing.css">
+  <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.add("go")},2500)}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="bar-mark" href="/" aria-label="Jules Intel, home"><span class="sq" aria-hidden="true"></span>Jules Intel</a>
+  <nav class="bar-links" aria-label="Sections">
+    <a href="#currency"><span class="sq" aria-hidden="true"></span>Currency risk</a>
+    <a href="#payments"><span class="sq" aria-hidden="true"></span>Payment checks</a>
+    <a href="#cash"><span class="sq" aria-hidden="true"></span>Cash outlook</a>
+  </nav>
+  <button class="bar-login" type="button" data-open-panel aria-haspopup="dialog" aria-controls="panel">Log in</button>
+</header>
+
+<main id="main">
+  <!-- Hero: Jules on the plinth; the scroll dives into the screen -->
+  <section class="dive" aria-label="Meet Jules">
+    <div class="dive-stage">
+      <div class="grid-bg" aria-hidden="true"></div>
+
+      <dl class="spec">
+        <div><dt>Unit</dt><dd>J-01 · Financial analyst</dd></div>
+        <div><dt>Watching</dt><dd>Currency · Payments · Cash</dd></div>
+        <div class="spec-live"><dt data-rate-date>USD/PKR · latest fixing</dt><dd data-rate>Loading</dd></div>
+        <div><dt>Rates</dt><dd>ECB + exchange-api, weekdays</dd></div>
+        <div><dt>Demo company</dt><dd>Indus Loom Textiles</dd></div>
+      </dl>
+
+      <div class="hero-copy">
+        <h1 class="boxed"><span class="ln"><span class="tx">The cleanest</span></span><span class="ln"><span class="tx">guy in</span></span><span class="ln"><span class="tx">the family</span></span></h1>
+        <div class="hero-more">
+          <p class="hero-lede">Jules Intel watches currency risk, supplier payments and cash for companies that have grown across borders. Every number is real or labelled as demo data.</p>
+          <div class="hero-actions">
+            <button class="btn-ink" type="button" data-open-panel aria-haspopup="dialog" aria-controls="panel"><span>Open Jules</span></button>
+            <a class="link-mono" href="#jobs">See what he does</a>
+          </div>
+        </div>
+      </div>
+
+      <figure class="jules" aria-label="Jules, the Jules Intel character: a small desk terminal with a glowing screen, standing on a black plinth">
+        <div class="jules-body">
+          <div class="jules-bezel">
+            <div class="jules-screen">
+              <span class="eye eye-l"></span><span class="eye eye-r"></span>
+            </div>
+          </div>
+          <div class="jules-chin"><span></span><span></span><span></span></div>
+        </div>
+        <div class="jules-neck"></div>
+        <div class="plinth"><span class="plinth-label">J-01</span></div>
+
+        <figcaption class="callouts">
+          <span class="callout c1"><span class="sq"></span><b>Alerts in plain sentences</b><small>Each links to its numbers</small></span>
+          <span class="callout c2"><span class="sq"></span><b>Risk score 0–100</b><small>Every payment</small></span>
+          <span class="callout c3"><span class="sq"></span><b>Cash, 13 weeks ahead</b><small>Every bank account</small></span>
+        </figcaption>
+      </figure>
+
+      <div class="scroll-cue" aria-hidden="true"><span>Look inside</span><i></i></div>
+
+      <!-- Inside the screen: the proof -->
+      <div class="inside" aria-hidden="true">
+        <div class="inside-frame">
+          <p class="inside-tag"><span class="sq"></span>Caught in the demo company · Indus Loom Textiles · synthetic data</p>
+          <blockquote class="inside-quote">
+            <p>Karachi Port Forwarders changed its bank details 12&nbsp;days ago. Then an “urgent” invoice for about three times the usual amount arrived.</p>
+          </blockquote>
+          <div class="inside-score"><span class="inside-num" data-count="75">75</span><span class="inside-of">/100 · High risk · held for review</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The proof again as plain content, for screen readers and reduced motion -->
+  <section class="proof-static" aria-labelledby="proof-h">
+    <h2 id="proof-h" class="vh">What Jules caught in the demo</h2>
+    <p class="inside-tag"><span class="sq"></span>Caught in the demo company · Indus Loom Textiles · synthetic data</p>
+    <blockquote class="inside-quote"><p>Karachi Port Forwarders changed its bank details 12&nbsp;days ago. Then an “urgent” invoice for about three times the usual amount arrived.</p></blockquote>
+    <div class="inside-score"><span class="inside-num">75</span><span class="inside-of">/100 · High risk · held for review</span></div>
+  </section>
+
+  <!-- Real reference rates, moving -->
+  <section class="ticker" aria-label="Latest reference exchange rates" hidden>
+    <p class="ticker-head"><span class="sq"></span><span data-tick-date>Reference rates</span></p>
+    <div class="ticker-track"><ul class="ticker-list" data-ticker></ul></div>
+  </section>
+
+  <!-- Three jobs, on the orange band -->
+  <section class="jobs reveal" id="jobs" aria-labelledby="jobs-h">
+    <h2 id="jobs-h" class="display lines"><span class="ln"><span class="tx">Three jobs.</span></span><span class="ln"><span class="tx">One screen.</span></span></h2>
+    <ol class="ledger">
+      <li id="currency">
+        <h3>Currency risk</h3>
+        <p>How much could exchange-rate moves cost us, and should we hedge?</p>
+        <ul class="tags"><li>Exposure by currency</li><li>Loss on a bad day, from 500 real trading days</li><li>Hedge planner</li><li>Rate outlook</li></ul>
+      </li>
+      <li id="payments">
+        <h3>Payment checks</h3>
+        <p>Is every supplier payment going to the right account, and only once?</p>
+        <ul class="tags"><li>Risk score with written reasons</li><li>Duplicate invoices</li><li>Bank-detail changes</li><li>Split payments</li></ul>
+      </li>
+      <li id="cash">
+        <h3>Cash outlook</h3>
+        <p>Will every bank account have enough cash over the next 13 weeks?</p>
+        <ul class="tags"><li>Cash by account and currency</li><li>13-week forecast, tested on the past</li><li>What-if scenarios</li></ul>
+      </li>
+    </ol>
+  </section>
+
+  <!-- How it works: a real sequence -->
+  <section class="how reveal" aria-labelledby="how-h">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <h2 id="how-h" class="display lines"><span class="ln"><span class="tx">How it works</span></span></h2>
+    <ol class="steps">
+      <li><span class="step-n">1</span><h3>Add four files</h3><p>Bank accounts, cash flows, supplier payments and foreign-currency items, as spreadsheets. Or load the demo company.</p></li>
+      <li><span class="step-n">2</span><h3>Jules checks them</h3><p>Against real exchange rates, updated every weekday: the European Central Bank, plus a labelled source for the rupee.</p></li>
+      <li><span class="step-n">3</span><h3>You act on the alerts</h3><p>Each alert is a plain sentence that links to the numbers behind it. Mark a payment fine, or stop it.</p></li>
+    </ol>
+  </section>
+
+  <!-- Honesty -->
+  <section class="honest reveal" aria-labelledby="honest-h">
+    <h2 id="honest-h" class="display lines"><span class="ln"><span class="tx">Nothing</span></span><span class="ln"><span class="tx">made up.</span></span></h2>
+    <dl class="facts">
+      <div><dt>Exchange rates</dt><dd>Real ECB reference rates, about three years of daily history. The rupee comes from the open-source exchange-api project and is labelled as such.</dd></div>
+      <div><dt>Forecasts</dt><dd>Tested against the past every time they run. If a model does no better than “no change”, Jules says so.</dd></div>
+      <div><dt>Demo data</dt><dd>Indus Loom Textiles is a fictional Faisalabad exporter. Every demo record is labelled and can be removed in one click.</dd></div>
+      <div><dt>Alerts</dt><dd>Written by fixed rules from the numbers, not by a chatbot. Every one can be traced to a figure.</dd></div>
+    </dl>
+  </section>
+
+  <!-- Close -->
+  <section class="close reveal" aria-labelledby="close-h">
+    <h2 id="close-h" class="display lines"><span class="ln"><span class="tx">Meet</span></span><span class="ln"><span class="tx">Jules.</span></span></h2>
+    <div class="close-side">
+      <div class="mini-jules" aria-hidden="true"><div class="jules-bezel"><div class="jules-screen"><span class="eye"></span><span class="eye"></span></div></div></div>
+      <button class="btn-orange" type="button" data-open-panel aria-haspopup="dialog" aria-controls="panel"><span>Log in to Jules Intel</span></button>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span><span class="sq"></span>A business analytics final project by Ali Abbas</span>
+  <span>Rates: ECB via Frankfurter · PKR via exchange-api</span>
+</footer>
+
+<!-- Slide-over login panel -->
+<div class="scrim" data-close-panel hidden></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-h" hidden>
+  <div class="panel-head">
+    <span class="panel-mark"><span class="sq"></span>Jules Intel</span>
+    <button class="panel-x" type="button" data-close-panel aria-label="Close">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.75" fill="none"/></svg>
+    </button>
+  </div>
+  <h2 id="panel-h" class="panel-title">Log in</h2>
+  <p class="panel-text" data-panel-text>Enter the access password you were given for this project. You will land in the Command Center.</p>
+  <form class="panel-form" method="post" action="/login" data-login-form novalidate>
+    <label class="panel-field" data-password-row>
+      <span>Access password</span>
+      <input type="password" name="password" autocomplete="current-password" required aria-describedby="panel-error">
+    </label>
+    <p class="panel-error" id="panel-error" role="alert" hidden></p>
+    <button class="btn-ink panel-go" type="submit"><span data-go-label>Open the Command Center</span></button>
+  </form>
+  <ul class="panel-list">
+    <li><span class="sq"></span>Inside: Command Center, Currency risk, Payment checks, Cash outlook</li>
+    <li><span class="sq"></span>Try the demo company from the Command Center after you log in</li>
+  </ul>
+</aside>
+
+<script src="/static/js/landing.js" defer></script>
+</body>
+</html>

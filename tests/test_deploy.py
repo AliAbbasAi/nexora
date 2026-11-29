@@ -38,8 +38,10 @@ def test_login_flow(client, monkeypatch):
     client.cookies.clear()
     try:
         assert client.get("/api/status").status_code == 401
-        r = client.get("/", follow_redirects=False)
+        assert client.get("/").status_code == 200  # the landing page is public
+        r = client.get("/app", follow_redirects=False)
         assert r.status_code == 303 and r.headers["location"] == "/login"
+        assert client.get("/api/public/pulse").status_code == 200  # public market number only
         assert client.get("/docs", follow_redirects=False).status_code == 303  # API docs protected too
         assert client.get("/login").status_code == 200
         assert client.get("/static/css/app.css").status_code == 200  # login page styling is public
@@ -56,6 +58,23 @@ def test_login_flow(client, monkeypatch):
         client.get("/logout", follow_redirects=False)
         client.cookies.clear()
         assert client.get("/api/status").status_code == 401
+    finally:
+        client.cookies.clear()
+
+
+def test_side_panel_login(client, monkeypatch):
+    """The landing page's side panel logs in with a JSON request and goes straight to the app."""
+    monkeypatch.setenv("NEXORA_ACCESS_PASSWORD", "panel-test-password")
+    client.cookies.clear()
+    js = {"Accept": "application/json"}
+    try:
+        assert client.get("/api/public/session").json() == {"password_required": True, "signed_in": False}
+        bad = client.post("/login", data={"password": "nope"}, headers=js)
+        assert bad.status_code == 401 and bad.json()["ok"] is False and auth.COOKIE not in bad.cookies
+        ok = client.post("/login", data={"password": "panel-test-password"}, headers=js)
+        assert ok.status_code == 200 and ok.json() == {"ok": True, "next": "/app"} and auth.COOKIE in ok.cookies
+        assert client.get("/api/public/session").json()["signed_in"] is True
+        assert client.get("/app").status_code == 200
     finally:
         client.cookies.clear()
 

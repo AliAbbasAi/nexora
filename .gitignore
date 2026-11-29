@@ -58,3 +58,6 @@ desktop.ini
 
 # Vercel CLI project link (contains project and team IDs)
 .vercel/
+
+# Design-tool runtime files
+.impeccable/hook.cache.json

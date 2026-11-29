@@ -59,8 +59,8 @@ export function riskBadge(level) {
   return `<span class="badge ${cls}">${icon(ic)}${label}</span>`;
 }
 export function scoreChip(score) {
-  const bg = score >= 60 ? 'rgba(229,72,77,.14)' : score >= 35 ? 'rgba(250,178,25,.10)' : 'transparent';
-  const fg = score >= 60 ? '#ff9592' : score >= 35 ? '#f5c15a' : 'var(--text-muted)';
+  const bg = score >= 60 ? 'rgba(183,48,46,.12)' : score >= 35 ? 'rgba(168,111,0,.14)' : 'transparent';
+  const fg = score >= 60 ? '#8F2422' : score >= 35 ? '#7A5000' : 'var(--text-muted)';
   return `<span class="score num" style="background:${bg};color:${fg}">${score}</span>`;
 }
 export function statusBadge(s) {
@@ -142,16 +142,16 @@ export const STATUS = { good: '#4cc38a', warning: '#fab219', serious: '#ec835a',
 // Chart colour roles: one lead (the accent) per chart, everything else in neutral steps.
 // Semantic colours only where they carry meaning (a loss tail, a breach).
 export const C = {
-  lead: '#6fa3f8', leadFill: 'rgba(111,163,248,.16)', leadFaint: 'rgba(111,163,248,.08)',
-  neutral: '#3b4252', neutralMid: '#5b6376', neutralLight: '#8a91a3', neutralFill: 'rgba(138,145,163,.45)',
-  neg: '#d9545a', pos: '#4cc38a',
+  lead: '#E35A00', leadFill: 'rgba(251,102,0,.16)', leadFaint: 'rgba(251,102,0,.08)',
+  neutral: '#C9C9C5', neutralMid: '#A3A39F', neutralLight: '#5E5E5B', neutralFill: 'rgba(94,94,91,.35)',
+  neg: '#B7302E', pos: '#1E7A46',
 };
 export function leadGradient(ctx, alpha = 0.22) {
   const c = ctx.chart;
-  if (!c.chartArea) return `rgba(111,163,248,${alpha})`;
+  if (!c.chartArea) return `rgba(251,102,0,${alpha})`;
   const g = c.ctx.createLinearGradient(0, c.chartArea.top, 0, c.chartArea.bottom);
-  g.addColorStop(0, `rgba(111,163,248,${alpha})`);
-  g.addColorStop(1, 'rgba(111,163,248,0)');
+  g.addColorStop(0, `rgba(251,102,0,${alpha})`);
+  g.addColorStop(1, 'rgba(251,102,0,0)');
   return g;
 }
 const charts = new Set();
@@ -159,17 +159,17 @@ const charts = new Set();
 export function destroyCharts() { charts.forEach((c) => c.destroy()); charts.clear(); }
 
 if (window.Chart) {
-  Chart.defaults.color = '#7a8296';
-  Chart.defaults.font.family = '"IBM Plex Mono", ui-monospace, Consolas, monospace';
+  Chart.defaults.color = '#686865';
+  Chart.defaults.font.family = '"Roboto Mono", ui-monospace, Consolas, monospace';
   Chart.defaults.font.size = 11;
-  Chart.defaults.borderColor = 'rgba(238,240,245,.06)';
+  Chart.defaults.borderColor = 'rgba(12,12,12,.08)';
   Chart.defaults.animation.duration = 400;
   Chart.defaults.animation.easing = 'easeOutQuart';
   Chart.defaults.plugins.legend.display = false;
   Object.assign(Chart.defaults.plugins.tooltip, {
-    backgroundColor: '#1a1e28', borderColor: 'rgba(238,240,245,.14)', borderWidth: 1, titleColor: '#eef0f5', bodyColor: '#a3a9b8',
+    backgroundColor: '#0C0C0C', borderColor: '#0C0C0C', borderWidth: 1, titleColor: '#EEEEEE', bodyColor: '#CFCFCB',
     padding: 12, cornerRadius: 8, boxPadding: 4, usePointStyle: true,
-    titleFont: { family: '"IBM Plex Sans", system-ui', weight: '500', size: 12 }, bodyFont: { family: '"IBM Plex Mono", monospace', size: 12 },
+    titleFont: { family: 'Switzer, system-ui', weight: '600', size: 12 }, bodyFont: { family: '"Roboto Mono", monospace', size: 12 },
   });
   Chart.defaults.elements.line.borderWidth = 2;
   Chart.defaults.elements.point.radius = 0;
@@ -188,10 +188,10 @@ export function chart(canvas, config) {
   return c;
 }
 
-export const axisMoney = (ccy = state.base) => ({ ticks: { callback: (v) => money(v, '') }, grid: { color: 'rgba(238,240,245,.05)' }, border: { display: false }, title: { display: !!ccy, text: ccy } });
+export const axisMoney = (ccy = state.base) => ({ ticks: { callback: (v) => money(v, '') }, grid: { color: 'rgba(12,12,12,.07)' }, border: { display: false }, title: { display: !!ccy, text: ccy } });
 export const lineOpts = (extra = {}) => ({
   interaction: { mode: 'index', intersect: false },
-  scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { grid: { color: 'rgba(238,240,245,.05)' }, border: { display: false } } },
+  scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { grid: { color: 'rgba(12,12,12,.07)' }, border: { display: false } } },
   ...extra,
 });
 

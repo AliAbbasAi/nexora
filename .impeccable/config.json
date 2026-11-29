@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "roboto",
+        "createdAt": "2026-11-29T12:08:17.977Z",
+        "reason": "Brief-pinned: the user's typography reference (acronym.lol) uses Roboto Mono for its uppercase labels; used here only as Roboto Mono for labels and figures"
+      }
+    ]
+  }
+}

@@ -31,7 +31,7 @@ export async function refreshStatus() {
   const banner = document.getElementById('demo-banner');
   banner.innerHTML = s.has_demo
     ? `<div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
-       <span>You are looking at <b>${esc(s.company.name)}</b>, a fictional company. Its payments, balances and currency items are <b>synthetic samples</b>; the exchange rates are real ECB data.</span>
+       <span>You are looking at <b>${esc(s.company.name)}</b>, a fictional company. Its payments, balances and currency items are <b>synthetic samples</b>; the exchange rates are real (ECB, plus a labelled source for the rupee).</span>
        <a href="#/data" style="margin-left:auto;white-space:nowrap">Use your own data →</a></div>` : '';
   return s;
 }
@@ -69,9 +69,9 @@ async function route() {
 
 window.addEventListener('hashchange', route);
 window.addEventListener('nexora:data-changed', async () => { await refreshStatus(); updateAlertCount(); });
-// Wait for the web fonts so charts (drawn on canvas) use IBM Plex rather than a fallback.
+// Wait for the web fonts so charts (drawn on canvas) use Roboto Mono rather than a fallback.
 const fontsReady = document.fonts
-  ? Promise.all(['400 11px "IBM Plex Mono"', '500 12px "IBM Plex Mono"', '400 12px "IBM Plex Sans"', '500 12px "IBM Plex Sans"']
+  ? Promise.all(['400 11px "Roboto Mono"', '500 12px "Roboto Mono"', '400 12px "Switzer"', '600 12px "Switzer"', '400 40px "Anton"']
       .map((f) => document.fonts.load(f))).catch(() => null)
   : null;
 Promise.all([refreshStatus(), fontsReady]).then(() => { route(); updateAlertCount(); }).catch((e) => {

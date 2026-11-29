@@ -82,7 +82,7 @@ def cron_refresh_rates(request: Request):
 async def no_stale_assets(request: Request, call_next):
     """Make browsers re-validate app files so updates show up without a hard refresh."""
     response = await call_next(request)
-    if request.url.path == "/" or request.url.path.startswith("/static/"):
+    if request.url.path in ("/", "/app") or request.url.path.startswith("/static/"):
         response.headers["Cache-Control"] = "no-cache"
     return response
 
@@ -95,5 +95,42 @@ app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
 
 
 @app.get("/", include_in_schema=False)
-def index():
+def landing():
+    """Public landing page: what Jules Intel is, with the way in to sign in."""
+    return FileResponse(Path(FRONTEND) / "landing.html")
+
+
+@app.get("/app", include_in_schema=False)
+def workspace():
+    """The application itself (behind the password when one is set)."""
     return FileResponse(Path(FRONTEND) / "index.html")
+
+
+@app.get("/api/public/pulse", include_in_schema=False)
+def public_pulse():
+    """The live numbers the public landing page shows: the latest USD/PKR rate, plus a short list of
+    reference pairs with their change since the previous fixing. Public market data only; no company data."""
+    db = SessionLocal()
+    out = {"pair": "USD/PKR", "rate": None, "date": None, "source": None, "pairs": []}
+    try:
+        s = md.pair_series(db, "USD", "PKR").dropna()
+        out.update(rate=round(float(s.iloc[-1]), 2), date=str(s.index[-1].date()),
+                   source="ECB reference rates + exchange-api (PKR)")
+    except Exception:
+        pass
+    try:
+        for base, quote in (("USD", "PKR"), ("EUR", "PKR"), ("GBP", "PKR"), ("CNY", "PKR"),
+                            ("EUR", "USD"), ("GBP", "USD"), ("USD", "CNY"), ("USD", "JPY")):
+            try:
+                s = md.pair_series(db, base, quote).dropna()
+            except Exception:
+                continue
+            if len(s) < 2:
+                continue
+            last, prev = float(s.iloc[-1]), float(s.iloc[-2])
+            digits = 4 if last < 10 else 2
+            out["pairs"].append({"pair": f"{base}/{quote}", "rate": round(last, digits),
+                                 "change_pct": round((last / prev - 1) * 100, 2), "date": str(s.index[-1].date())})
+        return out
+    finally:
+        db.close()

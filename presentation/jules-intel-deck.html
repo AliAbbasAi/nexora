@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXORA — The Story Deck</title>
+<title>Jules Intel — The Story Deck</title>
 <style>
 /* =====================================================================
-   NEXORA story deck. One file, works offline, built for a 16:9 projector.
+   Jules Intel story deck. One file, works offline, built for a 16:9 projector.
    Keys:  → / Space / Page Down / click = next    ← / Page Up = back
           1–9 = jump to slide (type 1 then 2 quickly for slide 12)
           Home / End = first / last    F = full screen
@@ -267,7 +267,7 @@ body.idle{cursor:none}
       </div>
       <div class="clipping paper clip torn anim a-slap" data-s="3" style="--r:-1deg">
         <div class="num">Problem #3 · Cash</div>
-        <div class="h">Is there enough cash in Mexico for payroll?</div>
+        <div class="h">Is there enough cash in Karachi for payroll?</div>
         <p>Someone is building that spreadsheet right now. Again.</p>
       </div>
     </div>
@@ -334,7 +334,7 @@ body.idle{cursor:none}
   </div>
   <div class="slip paper clip torn tape anim a-slap" style="--d:.35s">
     <div class="h h4" style="margin-bottom:14px">Payment request</div>
-    <div class="row"><span>Supplier</span><b>Pacific Freight Lines</b></div>
+    <div class="row"><span>Supplier</span><b>Karachi Port Forwarders</b></div>
     <div class="row"><span>Memo</span><b>"Urgent invoice – new bank details"</b></div>
     <div class="row"><span>Paid to</span><b>New bank account</b></div>
     <div class="row" style="border:0"><span>Size</span><b>≈ 3× the usual</b></div>
@@ -436,7 +436,7 @@ body.idle{cursor:none}
   <div class="chart paper torn tape anim a-slap" style="--r:-1deg;--d:.25s;top:300px">
     <svg class="cash" viewBox="0 0 930 580" width="930" height="580"></svg>
   </div>
-  <div class="stamp alert anim a-stamp" data-s="2">Alert: Mexico, week 9</div>
+  <div class="stamp alert anim a-stamp" data-s="2">Alert: Karachi, week 9</div>
   <div class="foot"><span></span><span class="num"></span></div>
 </section>
 
@@ -455,7 +455,7 @@ body.idle{cursor:none}
     <div class="anim a-rise" data-s="2"><div class="ransom brand-ransom"></div></div>
     <div class="anim a-rise" data-s="2" style="text-align:right;--d:.3s">
       <div class="h h2">Thank you.</div>
-      <div class="lead" style="margin-top:14px;color:var(--mustard)">Live demo: nexoraintel.vercel.app</div>
+      <div class="lead" style="margin-top:14px;color:var(--mustard)">Live demo: julesintel.vercel.app</div>
     </div>
   </div>
 </section>
@@ -466,7 +466,7 @@ body.idle{cursor:none}
 
 <script>
 /* ----- Change the product name here; every slide updates. ----- */
-const BRAND = "NEXORA";
+const BRAND = "Jules Intel";
 
 const stage = document.getElementById("stage");
 const slides = [...document.querySelectorAll(".slide")];
@@ -494,7 +494,7 @@ document.querySelectorAll(".brand-ransom").forEach((el, k) => {
 (function(){
   const s = document.querySelector(".s3"), svg = s.querySelector("svg.lines"), box = s.querySelector(".tickets");
   const hq = [960, 560];
-  const cities = [["New York","USD",1190,280,-3],["London","GBP",1530,330,2],["Frankfurt","EUR",1540,610,-2],["Shanghai","CNY",1200,690,3],["Mexico City","MXN",380,670,-2],["Singapore","SGD",430,420,2]];
+  const cities = [["New York","USD",1190,280,-3],["London","GBP",1530,330,2],["Frankfurt","EUR",1540,610,-2],["Shanghai","CNY",1200,690,3],["Karachi","PKR",380,670,-2],["Singapore","SGD",430,420,2]];
   cities.forEach(([c, ccy, x, y, r], i) => {
     const l = document.createElementNS("http://www.w3.org/2000/svg","path");
     l.setAttribute("d", `M${hq[0]},${hq[1]} L${x+145},${y+50}`);
@@ -581,7 +581,7 @@ const TXT = {"font-family":"Courier New","font-size":"22","font-weight":"700","f
   const g = el("g",{class:"anim a-fade","data-s":"1",style:"--d:1s"},svg);
   el("line",{x1:L,y1:y(min),x2:L+W,y2:y(min),stroke:"#D23B2C","stroke-width":4,"stroke-dasharray":"14 10"},g);
   el("text",{...TXT,x:L+6,y:y(min)-14,fill:"#D23B2C"},g,"MINIMUM BALANCE");
-  el("text",{...TXT,x:L+W/2,y:T+H+76,"text-anchor":"middle","font-size":"24"},svg,"Mexico account · next 13 weeks");
+  el("text",{...TXT,x:L+W/2,y:T+H+76,"text-anchor":"middle","font-size":"24"},svg,"Karachi account · next 13 weeks");
   el("text",{...TXT,x:L+W,y:T+10,"text-anchor":"end","font-size":"20",fill:"#2C7A6E"},svg,"ILLUSTRATIVE DATA");
 })();
 
