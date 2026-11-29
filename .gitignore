@@ -61,3 +61,6 @@ desktop.ini
 
 # Design-tool runtime files
 .impeccable/hook.cache.json
+
+# Submission package (built locally; contains a copy of the source)
+submission/
