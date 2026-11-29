@@ -42,7 +42,7 @@ Every number is either real or labelled as synthetic. Exchange rates are real: E
 
 ## Brand Commitments
 
-- **Name:** Jules Intel, with the web address `julesintel.vercel.app` (planned).
+- **Name:** Jules Intel, live at `julesintel.vercel.app` (the older nexoraintel.vercel.app address still works).
 - **Author credit:** "A business analytics final project by Ali Abbas".
 - **Binding visual references from the user** (recorded here, expanded in DESIGN.md):
   - acronym.lol: signal orange, near-black, light grey, grid lines, condensed uppercase display type, monospaced uppercase labels, Switzer body text.

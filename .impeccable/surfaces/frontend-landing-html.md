@@ -27,4 +27,4 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Unresolved
 
-- Custom domain `julesintel.vercel.app` is assigned after the build.
+- Custom domain `julesintel.vercel.app` is live (added 2026-11-29).
