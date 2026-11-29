@@ -97,6 +97,7 @@ body.idle{cursor:none}
 /* ---------- ransom-note brand ---------- */
 .ransom{display:inline-flex;gap:10px;align-items:center}
 .ransom .tile{display:inline-block;padding:.06em .14em 0;line-height:1;box-shadow:3px 5px 0 rgba(0,0,0,.25)}
+.ransom .tile.gap{width:.28em;padding:0}
 
 /* ---------- footer ---------- */
 .foot{position:absolute;left:130px;right:130px;bottom:38px;display:flex;justify-content:space-between;
@@ -110,7 +111,7 @@ body.idle{cursor:none}
 /* ================= slide-specific ================= */
 /* 1 title */
 .s1 .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:46px}
-.s1 .ransom{font-family:var(--head);font-weight:700;font-stretch:75%;font-size:230px}
+.s1 .ransom{font-family:var(--head);font-weight:700;font-stretch:75%;font-size:230px;--fit:1560px}
 .s1 .strip{background:var(--cream);color:var(--ink);padding:26px 50px 22px;font-size:42px;max-width:1300px;line-height:1.25}
 .s1 .hint{position:absolute;bottom:40px;width:100%;text-align:center}
 
@@ -122,7 +123,7 @@ body.idle{cursor:none}
 
 /* 3 global */
 .s3 svg.lines{position:absolute;inset:0}
-.hq{position:absolute;left:810px;top:500px;width:300px;padding:24px 20px 18px;text-align:center}
+.hq{position:absolute;left:810px;top:500px;width:300px;padding:38px 20px 18px;text-align:center}
 .ticket{position:absolute;width:290px;padding:18px 22px 14px;text-align:left;border-left:12px solid var(--mustard)}
 .ticket .city{font-family:var(--head);font-weight:700;font-stretch:75%;font-size:44px;text-transform:uppercase;line-height:1}
 .ticket .ccy{font-family:var(--type);font-size:30px;font-weight:700;color:var(--red);margin-top:6px}
@@ -142,7 +143,8 @@ body.idle{cursor:none}
 .ad li::before{content:"— "}
 .s5 .found{position:absolute;left:880px;top:700px;font-size:110px;--r:-14deg;background:var(--red);mix-blend-mode:normal}
 .s5 .reveal{position:absolute;right:90px;top:300px;width:700px;text-align:center}
-.s5 .reveal .ransom{font-family:var(--head);font-weight:700;font-stretch:75%;font-size:108px}
+.s5 .reveal .ransom{font-family:var(--head);font-weight:700;font-stretch:75%;font-size:108px;--fit:700px;flex-wrap:wrap;justify-content:center;row-gap:18px}
+.s5 .reveal .ransom .tile.gap{flex-basis:100%;height:0;width:auto}
 
 /* 6 overview */
 .mods{display:flex;gap:44px;margin-top:64px}
@@ -200,7 +202,8 @@ body.idle{cursor:none}
 .pledge{flex:1;padding:30px 34px 26px;font-size:30px;line-height:1.38}
 .pledge .h{font-size:50px;margin-bottom:12px;color:var(--red)}
 .s12 .end{position:absolute;left:130px;right:130px;bottom:120px;display:flex;align-items:flex-end;justify-content:space-between}
-.s12 .end .ransom{font-family:var(--head);font-weight:700;font-stretch:75%;font-size:150px}
+.s12 .end .ransom{font-family:var(--head);font-weight:700;font-stretch:75%;font-size:150px;--fit:960px}
+.s12 .end .h2,.s12 .end .lead{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -229,7 +232,7 @@ body.idle{cursor:none}
     <div class="biz paper torn anim a-slap" data-s="1" style="left:1080px;top:40px;--r:-2deg;--d:.36s">Sanjana Shipping<small>Moves everything</small></div>
     <div class="biz paper torn anim a-slap" data-s="1" style="left:120px;top:240px;--r:2deg;--d:.54s;background:var(--red);color:var(--cream)">Sanjana Hotels<small>Hosts everyone</small></div>
     <div class="biz paper torn anim a-slap" data-s="1" style="left:660px;top:250px;--r:-3deg;--d:.72s">Sanjana Real Estate<small>Owns the street</small></div>
-    <div class="biz paper torn anim a-slap" data-s="1" style="left:1240px;top:230px;--r:4deg;--d:.9s;background:var(--ink);color:var(--cream)">Sanjana &amp; Co.<small>Don't ask</small></div>
+    <div class="biz paper torn anim a-slap" data-s="1" style="left:1300px;top:200px;--r:4deg;--d:.9s;background:var(--ink);color:var(--cream)">Sanjana &amp; Co.<small>Don't ask</small></div>
   </div>
   <div class="foot"><span>A tribute to the film <i>Welcome</i> (2007). No affiliation.</span><span class="num"></span></div>
 </section>
@@ -485,10 +488,20 @@ document.querySelectorAll(".brand-ransom").forEach((el, k) => {
     const t = document.createElement("span"); t.className = "tile";
     const [bg, fg, ff] = tileStyles[i % tileStyles.length];
     t.style.cssText = `background:${bg};color:${fg};font-family:${ff};transform:rotate(${(r()*10-5).toFixed(1)}deg) translateY(${(r()*16-8).toFixed(0)}px)`;
-    if (ch === " ") { t.style.background = "transparent"; t.style.boxShadow = "none"; t.innerHTML = "&nbsp;"; } else t.textContent = ch;
+    if (ch === " ") { t.classList.add("gap"); t.style.background = "transparent"; t.style.boxShadow = "none"; t.innerHTML = "&nbsp;"; } else t.textContent = ch;
     el.appendChild(t);
   });
 });
+/* shrink each tile row until it fits the width its slide allows (--fit), so a longer name never runs off the slide */
+function fitRansoms(){
+  document.querySelectorAll(".brand-ransom").forEach(el => {
+    el.style.fontSize = "";
+    const max = parseFloat(getComputedStyle(el).getPropertyValue("--fit"));
+    if (!max) return;
+    const w = el.scrollWidth;
+    if (w > max) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * max / w).toFixed(1) + "px";
+  });
+}
 
 /* ---------- slide 3: cities + lines ---------- */
 (function(){
@@ -669,7 +682,7 @@ addEventListener("resize", fit); fit();
 
 const start = Math.max(1, parseInt(location.hash.slice(1)) || 1) - 1;
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
-  tearAll(); show(start, false);
+  fitRansoms(); tearAll(); show(start, false);
   if (/[?&]print\b/.test(location.search)) printMode();
 });
 
@@ -686,6 +699,8 @@ function printMode(){
   document.head.appendChild(css);
   document.body.classList.add("print");
   slides.forEach(s => s.classList.add("active"));
+  const only = parseInt((location.search.match(/[?&]only=(\d+)/) || [])[1]);   // ?print&only=3 → just slide 3, for checking
+  if (only) slides.forEach((s, k) => { if (k !== only - 1) s.style.display = "none"; });
   document.querySelectorAll(".anim").forEach(e => e.classList.add("on"));
   document.querySelectorAll(".needle").forEach(n => n.style.transform = "rotate(62deg)");
 }
