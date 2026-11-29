@@ -324,7 +324,7 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
 /* ---------- keyboard focus on clickable rows */
 tr.clickable:focus { outline: none; }
 tr.clickable:focus-visible td { background: var(--surface-2); }
-tr.clickable:focus-visible td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+tr.clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 /* ---------- one entrance on load: a short fade and rise with a small stagger */
 #view > div > * { animation: rise 320ms var(--ease) both; }
