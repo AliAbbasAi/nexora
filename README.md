@@ -62,7 +62,7 @@ Jules Intel needs four spreadsheet files saved as CSV. The **Your data** page sh
 
 Amounts in the foreign-currency file are always positive; the type gives the direction. Imports are checked row by row. If any row is wrong, **nothing is saved** and you get a list of the exact problems, with row numbers.
 
-The demo company, *Indus Loom Textiles*, is a fictional home-textile exporter in Faisalabad, Pakistan, that reports in Pakistani rupees and sells to buyers in the US, UK and Europe. Seven issues are planted in it for the app to find; they are listed on the Command Center. Loading it sets the home currency to PKR.
+The demo company, *Indus Loom Textiles*, is a fictional home-textile exporter in Faisalabad, Pakistan, that reports in Pakistani rupees and sells to buyers in the US, UK and Europe. Six issues are planted in it for the app to find; they are listed on the Command Center. Loading it sets the home currency to PKR.
 
 **Rupee rates.** The ECB does not publish PKR. For the rupee only, Jules Intel uses the free, open-source [exchange-api](https://github.com/fawazahmed0/exchange-api) project (community-maintained daily rates from March 2024), and labels those rates with their source.
 

@@ -25,7 +25,7 @@ export async function renderOverview(view, _rest, ctx) {
 
     <ol class="how">
       <li><span class="how-n">1</span><div><b>Add your data</b><span>Four simple spreadsheet files, or the demo company</span></div></li>
-      <li><span class="how-n">2</span><div><b>Jules Intel checks it</b><span>Against real ECB exchange rates, updated every weekday</span></div></li>
+      <li><span class="how-n">2</span><div><b>Jules Intel checks it</b><span>Against real exchange rates, updated every weekday</span></div></li>
       <li><span class="how-n">3</span><div><b>You act on the alerts</b><span>Each one links to the evidence behind it</span></div></li>
     </ol>
 
