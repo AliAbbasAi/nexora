@@ -27,7 +27,6 @@ export async function refreshStatus() {
   document.getElementById('rate-foot').innerHTML = r.latest_date
     ? `<span class="dot ${ageDays > 4 ? 'stale' : ''}"></span>ECB reference rates<br><span>as of ${fmtDate(r.latest_date)} · ${r.trading_days} days of history</span>`
     : '<span class="dot stale"></span>No exchange-rate data yet';
-  if (s.auth_enabled) document.getElementById('rate-foot').insertAdjacentHTML('beforeend', '<br><a href="/logout">Sign out</a>');
   const banner = document.getElementById('demo-banner');
   banner.innerHTML = s.has_demo
     ? `<div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>

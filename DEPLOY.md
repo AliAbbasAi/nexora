@@ -35,9 +35,7 @@ tick **Sensitive**.
 | Name | Value | Required? |
 |---|---|---|
 | `NEXORA_DATABASE_URL` | Usually not needed: Jules Intel automatically uses the `DATABASE_URL` or `POSTGRES_URL` variable that the database integration from step 1 creates. Set this only to point at a different database. | A database is required. Without one the app refuses to start, so it never silently loses data. |
-| `NEXORA_ACCESS_PASSWORD` | A long passphrase of your choice. Anyone who has it can use Jules Intel. | Strongly recommended. Without it the site is public. |
 | `CRON_SECRET` | A random string of at least 16 characters (letters and digits) | Yes, for the daily exchange-rate refresh |
-| `NEXORA_SECRET_KEY` | A random string of at least 32 characters | Optional. Signs sign-in sessions. If it is not set, the password is used. |
 
 To generate random values, a password manager's "generate password" button works well. Never
 paste these values into chat, email, GitHub or a document.
@@ -52,7 +50,8 @@ paste these values into chat, email, GitHub or a document.
 
 ## Step 4 – Check it
 
-1. Open the site address. You should see the Jules Intel sign-in page. Enter your `NEXORA_ACCESS_PASSWORD`.
+1. Open the site address. You should see the Jules Intel landing page. **Open the app** takes you
+   straight into the Command Center; there is no password.
 2. The database starts empty. Go to **Your data** and either load the demo company or import your
    CSV files.
 3. Exchange rates refresh automatically every weekday at about 17:00 UTC. On the free plan the
@@ -60,19 +59,20 @@ paste these values into chat, email, GitHub or a document.
 
 ## How it is protected
 
-* **Sign-in.** Every page and API call needs a sign-in when `NEXORA_ACCESS_PASSWORD` is set. Sessions
-  last 12 hours and use secure, HTTP-only cookies. Wrong passwords are slowed down.
+* **Open access.** There is no password wall. Anyone with the link can open the app, and everyone
+  shares one workspace, so a visitor can load, change or clear the data. If that happens, load the
+  demo company again from **Your data**. Do not upload real company figures to the public site.
 * **Scheduled job.** The exchange-rate job only accepts Vercel's own request, which carries `CRON_SECRET`.
   It refuses every request if `CRON_SECRET` is not set.
-* **Your own computer.** Running locally with `run.bat` is unchanged. There is no sign-in, and data
+* **Your own computer.** Running locally with `run.bat` is unchanged. Data
   stays in `data/nexora.db`.
 
 ## Good to know
 
-* **Changing the password** in Vercel signs everyone out at the next deployment. Redeploy after you
-  change any environment variable.
+* **Old variables.** `NEXORA_ACCESS_PASSWORD` and `NEXORA_SECRET_KEY` are no longer used. If they are
+  still set in Vercel they do nothing and can be deleted. Redeploy after you change any environment variable.
 * **Size.** The Python libraries come to about 340 MB, within Vercel's 500 MB limit for Python functions.
 * **Cold starts.** After a quiet period, the first request can take a few seconds while Vercel starts
   the function and loads the libraries.
-* **One shared password.** All users share one password. Separate accounts for each person would be
+* **One shared workspace.** Everyone sees the same data. Separate accounts for each person would be
   a later upgrade.

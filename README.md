@@ -79,7 +79,7 @@ The demo company, *Indus Loom Textiles*, is a fictional home-textile exporter in
 * **Start manually:** `.venv\Scripts\python -m uvicorn backend.app.main:app --port 8000`
 
 ### Deploying online
-Jules Intel is ready to deploy on Vercel with a hosted Postgres database and a password-protected sign-in. Step-by-step instructions are in [DEPLOY.md](DEPLOY.md). Running locally with `run.bat` is unchanged (no sign-in, SQLite file).
+Jules Intel is ready to deploy on Vercel with a hosted Postgres database. The site is open: there is no password, and everyone shares one workspace. Step-by-step instructions are in [DEPLOY.md](DEPLOY.md). Running locally with `run.bat` is unchanged (SQLite file).
 
 ### Known limitations
 * ECB reference rates are published once per working day and are not dealing rates. Intraday moves are not captured.

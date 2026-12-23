@@ -1,5 +1,5 @@
 // Jules Intel landing page: the intro assembly, live reference rates, Jules's eyes, the scroll dive
-// into his screen, section reveals, and the login panel.
+// into his screen, section reveals, and the entry panel.
 (() => {
   const root = document.documentElement;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -179,52 +179,20 @@
     window.addEventListener('pointermove', (ev) => { px = ev.clientX; py = ev.clientY; if (!raf) raf = requestAnimationFrame(look); }, { passive: true });
   }
 
-  // ---------------------------------------------------------------- slide-over login panel
+  // ---------------------------------------------------------------- slide-over entry panel
   const panel = $('#panel'), scrim = $('.scrim');
   let lastFocus = null;
   const focusables = () => [...panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')]
     .filter((el) => !el.closest('[hidden]'));
 
-  // the password is checked right here in the panel; on success the browser goes straight to the Command Center
-  const form = $('[data-login-form]'), pwRow = $('[data-password-row]'), pw = form.querySelector('input[name="password"]');
-  const err = $('#panel-error'), goBtn = form.querySelector('.panel-go'), goLabel = $('[data-go-label]');
-  let needsPassword = true;
-  const showError = (msg) => { err.textContent = msg; err.hidden = !msg; pw.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
-  fetch('/api/public/session', { credentials: 'same-origin' }).then((r) => r.json()).then((s) => {
-    if (s.password_required && !s.signed_in) return;
-    needsPassword = false;
-    pwRow.hidden = true;
-    $('[data-panel-text]').textContent = s.password_required
-      ? 'You are already signed in on this browser.'
-      : 'This copy runs without a password, so you can go straight in.';
-  }).catch(() => {});
-  pw.addEventListener('input', () => { if (!err.hidden) showError(''); });
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    if (!needsPassword) { location.href = '/app'; return; }
-    if (!pw.value) { showError('Enter the access password first.'); pw.focus(); return; }
-    goBtn.disabled = true; goLabel.textContent = 'Checking';
-    try {
-      const r = await fetch('/login', {
-        method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' },
-        body: new URLSearchParams({ password: pw.value }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (r.ok && d.ok) { goLabel.textContent = 'Opening'; location.href = d.next || '/app'; return; }
-      showError(d.error || 'That password is not right. Check it and try again.');
-      pw.select(); pw.focus();
-    } catch (e) {
-      showError('Could not reach Jules Intel. Check your connection and try again.');
-    }
-    goBtn.disabled = false; goLabel.textContent = 'Open the Command Center';
-  });
+  const goBtn = panel.querySelector('.panel-go');
 
   function openPanel(ev) {
     lastFocus = ev ? ev.currentTarget : document.activeElement;
     panel.hidden = false; scrim.hidden = false;
     requestAnimationFrame(() => { panel.classList.add('open'); scrim.classList.add('open'); });
     document.body.style.overflow = 'hidden';
-    setTimeout(() => (needsPassword ? pw : goBtn).focus(), 60);
+    setTimeout(() => goBtn.focus(), 60);
   }
   function closePanel() {
     panel.classList.remove('open'); scrim.classList.remove('open');

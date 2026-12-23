@@ -28,15 +28,15 @@ Every number is either real or labelled as synthetic. Exchange rates are real: E
 
 ## Operating Context
 
-- **Live site:** a password-protected web app on Vercel, with a hosted Postgres database. It also runs locally via `run.bat`.
+- **Live site:** an open web app on Vercel (no password; one shared workspace), with a hosted Postgres database. It also runs locally via `run.bat`.
 - **Data:** four CSV files (bank accounts, cash flows, supplier payments, foreign-currency items), uploaded on the "Your data" page.
 - **Demo company:** *Indus Loom Textiles (demo)*, a fictional home-textile exporter in Faisalabad, Pakistan, reporting in PKR, with six planted issues for the app to find.
-- **Flow:** landing page (introduction) → side panel with the password box → the Command Center. The plain `/login` page remains as a fallback.
+- **Flow:** landing page (introduction) → side panel with an "Open the Command Center" button → the Command Center. Old `/login` links redirect to the app.
 
 ## Capabilities and Constraints
 
 - **Stack:** FastAPI (Python) backend; plain HTML, CSS and JavaScript modules, with no build step; Chart.js from a CDN.
-- **Access:** a single shared password, with no user accounts.
+- **Access:** open to anyone with the link, with no password and no user accounts. All visitors share one workspace.
 - **Fonts:** must be free to use; commercial fonts cannot be shipped.
 - **Name:** the product was renamed from NEXORA to Jules Intel. Internal environment-variable names keep the NEXORA_ prefix so the live deployment keeps working.
 

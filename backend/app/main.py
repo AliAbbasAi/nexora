@@ -87,22 +87,19 @@ async def no_stale_assets(request: Request, call_next):
     return response
 
 
-# Registered last so it runs first: nothing is served without signing in when a password is set.
-app.middleware("http")(auth.guard)
-
 
 app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
 
 
 @app.get("/", include_in_schema=False)
 def landing():
-    """Public landing page: what Jules Intel is, with the way in to sign in."""
+    """Public landing page: what Jules Intel is, with the way into the app."""
     return FileResponse(Path(FRONTEND) / "landing.html")
 
 
 @app.get("/app", include_in_schema=False)
 def workspace():
-    """The application itself (behind the password when one is set)."""
+    """The application itself. Open to anyone with the link."""
     return FileResponse(Path(FRONTEND) / "index.html")
 
 

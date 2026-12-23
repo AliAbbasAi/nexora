@@ -13,7 +13,6 @@ export async function api(path, opts = {}) {
   const text = await res.text();
   let data;
   try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-  if (res.status === 401 && !path.startsWith('/api/cron')) { location.href = '/login'; }
   if (!res.ok) {
     const detail = data && data.detail !== undefined ? data.detail : data;
     const err = new Error(typeof detail === 'string' ? detail : (detail && detail.message) || `Request failed (${res.status})`);

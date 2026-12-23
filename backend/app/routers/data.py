@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
-from .. import auth
 from ..db import BankAccount, CashFlow, Exposure, Hedge, Payment, Supplier, get_db
 from ..services import data_io, demo_data, market_data as md
 from ..settings import get_settings, update_settings
@@ -29,7 +28,7 @@ def data_status(db: Session) -> dict:
 @router.get("/status")
 def status(db: Session = Depends(get_db)):
     return {**data_status(db), "settings": get_settings(db), "currencies": md.available_currencies(db),
-            "currency_names": md.currency_names(), "auth_enabled": auth.enabled()}
+            "currency_names": md.currency_names()}
 
 
 @router.post("/rates/refresh")
