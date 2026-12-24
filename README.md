@@ -1,13 +1,33 @@
-# Jules Intel — Global Financial Intelligence & Risk Management
+# Jules Intel
 
-Jules Intel brings three treasury and finance-control tools into one web application:
+**Currency risk, payment checks and cash forecasting for companies that trade across borders.**
 
-| Module | What it does |
+**[Open the live demo](https://julesintel.vercel.app)**. It opens on a fictional textile exporter with problems planted for the app to find.
+
+![Payment checks: 114 payments checked and 6 waiting for review, each with a score and written reasons](docs/screenshots/payment-checks.png)
+
+| Question | How Jules Intel answers it |
 |---|---|
-| **Currency risk** | Currency exposure by currency, Value-at-Risk from real history, exchange-rate forecasts with honest back-tests, stress tests (hypothetical and real historical replays), and a Monte Carlo hedging simulator. |
-| **Payment checks** | Scores every supplier payment 0–100 for fraud and error risk (control rules plus a machine-learning anomaly model), finds duplicate invoices, ranks supplier risk, and gives you a review workflow with notes and CSV export. |
-| **Cash outlook** | Multi-currency cash positions, cash history, a 13-week cash forecast with an accuracy check, minimum-balance alerts and scenario simulation. |
-| **Command Center** | One screen that combines all three, with automated insights you can click through to the evidence. |
+| **How much could exchange rates cost us?** | Replays the last 500 real trading days against today's positions, and simulates 5,000 futures to compare hedges |
+| **Are supplier payments going to the right place, once?** | Scores each payment from 0 to 100 using control rules and an anomaly model, with a written reason for every flag |
+| **Will every account have enough cash?** | Forecasts 13 weeks ahead and compares its last 4 weeks with what actually happened |
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/currency-risk.png" alt="Currency risk: 2.04 billion rupees exposed across 4 foreign currencies"></td>
+    <td width="50%"><img src="docs/screenshots/cash-outlook.png" alt="Cash outlook: cash by account and a 13-week forecast"></td>
+  </tr>
+</table>
+
+## Why you can trust the numbers
+
+- **Real and made-up data are never mixed up.** Exchange rates are real. Demo records are synthetic and labelled on every page.
+- **Forecasts have to earn their place.** A rate model replaces "the rate won't change" only if it beat it by more than 2% in back-tests.
+- **Every flag has a reason.** The explanations are written by fixed rules, not a language model.
+
+Python, pandas, NumPy, scikit-learn and FastAPI, with a plain JavaScript front end. Business Analytics final project by Ali Abbas, built with Claude Code.
+
+The rest of this page is the user guide.
 
 ---
 
@@ -32,8 +52,8 @@ After that it works offline with the cached rates and checks for new ones each t
 
 * **Exchange rates are real.** They are the ECB euro reference rates, fetched free from the Frankfurter API, with no account or key. The Pakistani rupee, which the ECB does not publish, comes from the open-source exchange-api project (from March 2024) and is labelled as such. The date of the latest rate is always shown.
 * **Demo data is synthetic and always labelled.** Every demo record carries a "Demo" tag, a banner appears on every page while any demo data exists, and **Your data → Remove demo company** deletes all of it. Known problems are planted on purpose (duplicate invoices, a bank-detail change, split payments…) so you can confirm detection works. They are listed on the Command Center.
-* **Your data stays on your computer**, in `data/nexora.db`. The only internet connection Jules Intel makes is to download the public exchange rates.
-* **Forecasts are back-tested every time they run**, and the results are shown next to them, including when the model does *no better* than a naive "nothing changes" guess. For exchange rates that is the usual, honest result, and Jules Intel says so.
+* **When you run it yourself, your data stays on your computer**, in `data/nexora.db`. The live demo is different: everyone shares one workspace, so don't upload real company data there. The only internet connection Jules Intel makes is to download the public exchange rates.
+* **Forecasts are back-tested every time they run**, and the results are shown next to them, including when the model does *no better* than a naive "nothing changes" guess.
 
 ## 4. How the models work (plain English)
 
@@ -75,13 +95,17 @@ The demo company, *Indus Loom Textiles*, is a fictional home-textile exporter in
   * `routers/*.py`: REST API, documented automatically at **http://localhost:8000/docs**
 * **Frontend:** plain HTML, CSS and JavaScript modules (`frontend/`), plus Chart.js loaded from a CDN. There is no build step.
 * **Database:** one file, `data/nexora.db`. To move to PostgreSQL, set the environment variable `NEXORA_DATABASE_URL`.
-* **Tests:** install `requirements-dev.txt`, then `.venv\Scripts\python -m pytest` runs 29 tests on an isolated temporary database.
+* **Tests:** install `requirements-dev.txt`, then `.venv\Scripts\python -m pytest` runs 27 tests on an isolated temporary database.
 * **Start manually:** `.venv\Scripts\python -m uvicorn backend.app.main:app --port 8000`
 
 ### Deploying online
 Jules Intel is ready to deploy on Vercel with a hosted Postgres database. The site is open: there is no password, and everyone shares one workspace. Step-by-step instructions are in [DEPLOY.md](DEPLOY.md). Running locally with `run.bat` is unchanged (SQLite file).
 
 ### Known limitations
+* The payment score has been tested only on synthetic data with planted problems, so there is no real-world accuracy figure.
+* The model always gives points to the most unusual 5% of payments, even when nothing is wrong.
+* The rate back-tests overlap: test dates are 3 days apart and look 20 days ahead. Treat a small win over "no change" as weak evidence.
+* The Value-at-Risk figure itself has not been back-tested yet.
 * ECB reference rates are published once per working day and are not dealing rates. Intraday moves are not captured.
 * Forward points and interest rates are not downloaded, so hedge cost must be entered manually.
 * The liquidity forecast assumes exchange rates stay at today's level, except in the FX-shock scenario.
